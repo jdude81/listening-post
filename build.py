@@ -43,6 +43,7 @@ def short(s, n=158):
 
 EP = json.load(open("data/episodes.json", encoding="utf-8"))
 TP = json.load(open("data/topics.json", encoding="utf-8"))
+GU = json.load(open("data/guests.json", encoding="utf-8"))
 EP.sort(key=lambda e: e["d"], reverse=True)
 
 # Sanity checks: slugs unique and URL-safe, show and topic keys known.
@@ -53,8 +54,18 @@ for e in EP:
     assert s not in seen, f"duplicate slug {s!r}"; seen.add(s)
     assert e["sh"] in SH, f"unknown show {e['sh']!r} in {s}"
     for t in e["t"]: assert t in TP, f"unknown topic {t!r} in {s}"
+    assert isinstance(e.get("gs"), list), f"missing gs list in {s}"
+    for k in e["gs"]: assert k in GU, f"unknown guest {k!r} in {s}"
+for k in GU:
+    assert k and all(c.islower() or c.isdigit() or c == "-" for c in k), f"bad guest key {k!r}"
 
 def topic_eps(k): return [e for e in EP if k in e["t"]]
+def guest_eps(k): return [e for e in EP if k in e["gs"]]
+
+def with_guests(e, P):
+    """The episode's guest line, with each listed guest linked to their page."""
+    if not e["gs"]: return esc(e["g"])
+    return ", ".join(f'<a href="{P}guests/{k}/">{esc(GU[k]["n"])}</a>' for k in e["gs"])
 
 # ---------- page parts (P = relative prefix back to the site root) ----------
 def cover(e, P, big=False, play=False):
@@ -78,7 +89,7 @@ def card(e, P, data=False):
     u = f'{P}episodes/{e["s"]}/'
     attrs = ""
     if data:
-        hay = " ".join([e["h"], e["o"], e["g"], SH[e["sh"]]["n"], *e["p"], *e["tk"], *[TP[t]["n"] for t in e["t"]]]).lower()
+        hay = " ".join([e["h"], e["o"], e["g"], SH[e["sh"]]["n"], *e["p"], *e["tk"], *[TP[t]["n"] for t in e["t"]], *[GU[k]["n"] for k in e["gs"]]]).lower()
         attrs = f' data-sh="{e["sh"]}" data-q="{esc(hay)}"'
     return (f'<article class="card"{attrs}><a class="cv" href="{u}" aria-label="{esc(e["h"])}">{cover(e, P)}</a><div class="in">'
             f'<h3><a href="{u}">{esc(e["h"])}</a></h3><p>{esc(e["dk"])}</p><div class="meta">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div>{tags(e, P)}</div></article>')
@@ -88,7 +99,7 @@ def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst)
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
-    navs = [("", "Latest", "home"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("about/", "About", "about")]
+    navs = [("", "Latest", "home"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
@@ -128,7 +139,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
     open(out, "w", encoding="utf-8").write(html)
 
 # ---------- clean generated folders ----------
-for d in ("episodes", "shows", "topics", "about"):
+for d in ("episodes", "shows", "topics", "guests", "about"):
     shutil.rmtree(d, ignore_errors=True)
 
 # ---------- home ----------
@@ -137,14 +148,14 @@ side = "".join(f'<li><a href="episodes/{e["s"]}/">{esc(e["h"])}</a><div class="m
 chips = "".join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{esc(n)}</button>'
                 for k, n in [("all", "All shows")] + [(k, v["n"]) for k, v in SH.items()])
 hours = round(sum(e["m"] for e in EP) / 60)
-home = f"""<section class="lead"><div><a href="episodes/{L["s"]}/" style="display:block;margin-bottom:16px">{cover(L, P, True)}</a><div class="kick">Latest · {esc(SH[L["sh"]]["n"])}</div><h1><a href="episodes/{L["s"]}/" style="color:inherit;text-decoration:none">{esc(L["h"])}</a></h1><p style="font-size:19px;margin:0 0 10px">{esc(L["dk"])}</p><div class="meta" style="margin-bottom:12px">{fd(L["d"])} · {ln(L["m"])} · with {esc(L["g"])}</div><a class="go" href="episodes/{L["s"]}/">Read the summary</a></div>
+home = f"""<section class="lead"><div><a href="episodes/{L["s"]}/" style="display:block;margin-bottom:16px">{cover(L, P, True)}</a><div class="kick">Latest · {esc(SH[L["sh"]]["n"])}</div><h1><a href="episodes/{L["s"]}/" style="color:inherit;text-decoration:none">{esc(L["h"])}</a></h1><p style="font-size:19px;margin:0 0 10px">{esc(L["dk"])}</p><div class="meta" style="margin-bottom:12px">{fd(L["d"])} · {ln(L["m"])} · with {with_guests(L, P)}</div><a class="go" href="episodes/{L["s"]}/">Read the summary</a></div>
 <div class="side"><div class="stat"><div><b>{len(EP)}</b><span>episodes summarized</span></div><div><b>{hours} hrs</b><span>of listening, condensed</span></div></div><h2>Recently summarized</h2><ol>{side}</ol></div></section>
 <div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
 <div class="feed" id="feed">{"".join(card(e, P, True) for e in EP)}</div><p class="empty" id="none" hidden>No episodes match that search.</p>"""
 home_js = """<script>
 (()=>{const h=location.hash.slice(1);const m=h.match(/^(ep|show|topic)-([a-z0-9-]+)$/);
 if(m){location.replace({ep:'episodes/',show:'shows/',topic:'topics/'}[m[1]]+m[2]+'/');return}
-if(['shows','topics','about'].includes(h)){location.replace(h+'/');return}
+if(['shows','topics','guests','about'].includes(h)){location.replace(h+'/');return}
 let f='all',q='';const cards=[...document.querySelectorAll('#feed .card')],none=document.getElementById('none');
 const draw=()=>{const s=q.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(f==='all'||c.dataset.sh===f)&&(!s||c.dataset.q.includes(s));c.hidden=!ok;if(ok)n++});none.hidden=n>0};
 document.getElementById('q').addEventListener('input',e=>{q=e.target.value;draw()});
@@ -168,16 +179,21 @@ for e in EP:
     quote_html = f'<blockquote class="pq"><p>“{esc(e["q"][0])}”</p><cite>{esc(e["q"][1])}</cite></blockquote>' if e.get("q") else ""
     tlist = "".join(f'<li><a href="{P}topics/{t}/">{esc(TP[t]["n"])}</a> <span class="meta">· {plural(len(topic_eps(t)), "episode")}</span></li>' for t in e["t"])
     mlist = "".join(f'<li><a href="{P}episodes/{x["s"]}/">{esc(x["h"])}</a><div class="meta">{fd(x["d"])}</div></li>' for x in more) or '<li class="meta">More episodes coming soon.</li>'
+    gboxes = ""
+    for k in e["gs"]:
+        other = [x for x in guest_eps(k) if x is not e]
+        if other:
+            gboxes += f'<div class="box"><h3>More with {esc(GU[k]["n"])}</h3><ul>' + "".join(f'<li><a href="{P}episodes/{x["s"]}/">{esc(x["h"])}</a><div class="meta">{esc(SH[x["sh"]]["n"])} · {fd(x["d"])}</div></li>' for x in other) + "</ul></div>"
     body = f"""<article class="ep"><div>{cov}<div class="kick" style="margin-top:18px"><a href="{P}shows/{e["sh"]}/">{esc(S["n"])}</a> · {esc(S["h"])}</div><h1>{esc(e["h"])}</h1>
 <p class="dek">{esc(e["dk"])}</p>
-<div class="orig">{fd(e["d"])} · {ln(e["m"])} · with {esc(e["g"])}<br>Episode title: "{esc(e["o"])}"</div>
+<div class="orig">{fd(e["d"])} · {ln(e["m"])} · with {with_guests(e, P)}<br>Episode title: "{esc(e["o"])}"</div>
 <div class="listen">{listen}</div>
 <section class="kt"><h2>Key takeaways</h2><ul>{"".join(f"<li>{esc(x)}</li>" for x in e["tk"])}</ul></section>
 {quote_html}
 <h2>The fuller story</h2><div class="body">{"".join(f"<p>{esc(x)}</p>" for x in e["p"])}</div>
 <p class="src">Summarized from the full episode transcript. {esc(NOTE)}</p></div>
 <aside><div class="box"><h3>Topics</h3><ul>{tlist}</ul></div>
-<div class="box"><h3>More from {esc(S["n"])}</h3><ul>{mlist}</ul></div></aside></article>"""
+<div class="box"><h3>More from {esc(S["n"])}</h3><ul>{mlist}</ul></div>{gboxes}</aside></article>"""
     url = f"{SITE}/episodes/{e['s']}/"
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": e["h"], "description": e["dk"],
           "datePublished": e["d"], "url": url, "publisher": {"@type": "Organization", "name": NAME},
@@ -225,6 +241,23 @@ for t in LIVE:
          f'<section class="pg"><div class="crumb"><a href="{P}topics/">Topics</a></div><div class="kick">Topic</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{meta}</div>{grid(l, P)}</section>',
          "topics", P)
 
+# ---------- guests ----------
+GLIVE = sorted((k for k in GU if guest_eps(k)), key=lambda k: (-len(guest_eps(k)), GU[k]["n"].split()[-1].lower()))
+P = "../"
+gcards = "".join(f'<a class="card" href="{k}/" style="padding:18px;gap:6px"><h3>{esc(GU[k]["n"])}</h3><p>{esc(GU[k]["d"])}</p><div class="n">{plural(len(guest_eps(k)), "episode")} · {esc(", ".join(dict.fromkeys(SH[e["sh"]]["n"] for e in guest_eps(k))))}</div></a>' for k in GLIVE)
+page("guests/", f"Guests on UFO podcasts | {NAME}", "Everyone who has appeared on the UFO and UAP podcasts we cover, with a summary of each of their episodes.",
+     f'<section class="pg"><h1>Guests</h1><p>Everyone we\'ve summarized so far, with every episode they\'ve appeared on across the shows we cover. Most-heard guests first.</p><div class="list">{gcards}</div></section>',
+     "guests", P)
+P = "../../"
+for k in GLIVE:
+    v = GU[k]; l = guest_eps(k); shs = list(dict.fromkeys(SH[e["sh"]]["n"] for e in l))
+    ld = {"@context": "https://schema.org", "@type": "ProfilePage", "url": f"{SITE}/guests/{k}/",
+          "mainEntity": {"@type": "Person", "name": v["n"], "description": v["d"]}}
+    page(f"guests/{k}/", f"{v['n']} on UFO podcasts: episode summaries | {NAME}",
+         short(f"{v['d']} Summaries of {plural(len(l), 'podcast episode')} featuring {v['n']}, including {', '.join(shs)}."),
+         f'<section class="pg"><div class="crumb"><a href="{P}guests/">Guests</a></div><div class="kick">Guest</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">Appeared in {plural(len(l), "episode")} on {esc(", ".join(shs))}</div>{grid(l, P)}</section>',
+         "guests", P, jsonld=ld)
+
 # ---------- about, 404 ----------
 P = "../"
 page("about/", f"About | {NAME}", "Why The Listening Post exists and how its UFO podcast summaries are written.",
@@ -237,12 +270,13 @@ page("404.html", f"Page not found | {NAME}", "That page doesn't exist.",
 
 # ---------- sitemap ----------
 latest = EP[0]["d"]
-urls = [("", latest), ("shows/", latest), ("topics/", latest), ("about/", latest)]
+urls = [("", latest), ("shows/", latest), ("topics/", latest), ("guests/", latest), ("about/", latest)]
 urls += [(f"episodes/{e['s']}/", e["d"]) for e in EP]
 urls += [(f"shows/{k}/", max([e["d"] for e in EP if e["sh"] == k], default=latest)) for k in SH]
 urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)], default=latest)) for t in LIVE]
+urls += [(f"guests/{k}/", max(e["d"] for e in guest_eps(k))) for k in GLIVE]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 sm += "".join(f"  <url><loc>{esc(SITE + '/' + u)}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
 sm += "</urlset>\n"
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
-print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, sitemap with {len(urls)} URLs.")
+print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, sitemap with {len(urls)} URLs.")

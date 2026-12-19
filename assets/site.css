@@ -96,3 +96,4 @@ a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-
 .card[hidden]{display:none}
 .crumb{font-size:14px;color:var(--mute);margin-bottom:6px}.crumb a{color:var(--mute)}
 .cov.yt .em{display:none}
+@media(max-width:480px){.top nav{gap:0}.top nav a{padding:10px 7px;font-size:15px}}

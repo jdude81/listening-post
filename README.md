@@ -2,7 +2,7 @@
 
 Plain-language summaries of UFO and UAP podcast episodes, with links to the originals.
 
-Episodes live in `data/episodes.json` and topics in `data/topics.json`. Summaries are added automatically from full transcripts.
+Episodes live in `data/episodes.json`, topics in `data/topics.json` and guests in `data/guests.json`. Summaries are added automatically from full transcripts.
 
 The site is static HTML generated from those files: after changing either one, run
 
