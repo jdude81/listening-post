@@ -15,7 +15,7 @@ TAGLINE = "UFO podcast episodes, summarized"
 NOTE = ("The Listening Post is independent. Summaries are our own and do not imply sponsorship or "
         "endorsement by any show. Claims are the speakers' own; we report who said what, and link to the original.")
 
-SH = {
+SH = {  # the order here is the order shows appear on the site
  "area52": dict(ap="https://podcasts.apple.com/us/podcast/debriefed-with-chris-ramsay/id1724258920", c="#1d3557", n="Area52", h="Chris Ramsay",
    d="Long-form interviews, usually two to three hours, on UFO history, whistleblower claims and psychic research. New episodes most Fridays."),
  "aa": dict(ap="https://podcasts.apple.com/us/podcast/american-alchemy/id1771917740", c="#8a5a1c", n="American Alchemy", h="Jesse Michels",
@@ -24,13 +24,19 @@ SH = {
    d="Conversations on consciousness, altered states and the stranger edges of the UFO topic, often with academics."),
  "weap": dict(ap="https://podcasts.apple.com/us/podcast/weaponized-with-jeremy-corbell-george-knapp/id1664299388", c="#a4161a", n="Weaponized", h="Jeremy Corbell & George Knapp",
    d="Investigative show from two longtime UFO journalists, focused on whistleblowers, footage and government records."),
+ "rc": dict(ap="https://podcasts.apple.com/us/podcast/reality-check-with-ross-coulthart/id1837783062", c="#0f6e6b", n="Reality Check", h="Ross Coulthart",
+   d="NewsNation's UAP show from investigative journalist Ross Coulthart: interviews, reporting and listener Q&As on disclosure and whistleblower claims.")
 }
 EM = {
  "area52": '<circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="6"/><path d="M100 48 L150 138 H50 Z" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="108" r="10" fill="#fff"/>',
  "aa": '<circle cx="100" cy="100" r="72" fill="none" stroke="#fff" stroke-width="5"/><path d="M100 30 L161 136 H39 Z" fill="none" stroke="#fff" stroke-width="5"/><rect x="58" y="58" width="84" height="84" fill="none" stroke="#fff" stroke-width="5"/><circle cx="100" cy="112" r="26" fill="none" stroke="#fff" stroke-width="5"/>',
  "ted": '<path d="M24 100 Q100 30 176 100 Q100 170 24 100 Z" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="28" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="11" fill="#fff"/><path d="M100 150 q-10 18 0 30 q10-12 0-30z" fill="#fff"/>',
  "weap": '<circle cx="100" cy="100" r="64" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="30" fill="none" stroke="#fff" stroke-width="6"/><path d="M100 14 V64 M100 136 V186 M14 100 H64 M136 100 H186" stroke="#fff" stroke-width="6"/>',
+ "rc": '<circle cx="86" cy="86" r="52" fill="none" stroke="#fff" stroke-width="6"/><path d="M124 124 L172 172" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M62 88 l16 16 l32 -36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
 }
+
+def _join(names): return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names)
+SHOW_LIST = _join([v["n"] for v in SH.values()])
 
 def esc(s): return _esc(str(s), quote=True)
 def fd(d):
@@ -164,7 +170,7 @@ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{f=b.dataset.f;docum
 </script>
 """
 page("index.html", f"{NAME}: {TAGLINE}",
-     "Plain-language summaries of new episodes from UFO and UAP podcasts including Area52, American Alchemy, Third Eye Drops and Weaponized: key takeaways, who said what, and links to listen.",
+     f"Plain-language summaries of new episodes from UFO and UAP podcasts including {SHOW_LIST}: key takeaways, who said what, and links to listen.",
      home, "home", P, jsonld={"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/"}, extra=home_js)
 
 # ---------- episodes ----------
@@ -208,8 +214,8 @@ for e in EP:
 # ---------- shows ----------
 P = "../"
 cards = "".join(f'<a class="card" href="{k}/" style="padding:18px;gap:6px"><h3>{esc(s["n"])}</h3><div class="meta">{esc(s["h"])}</div><p>{esc(s["d"])}</p><div class="n">{plural(sum(e["sh"] == k for e in EP), "episode")}</div></a>' for k, s in SH.items())
-page("shows/", f"Shows we cover | {NAME}", "The UFO and UAP podcasts The Listening Post summarizes: Area52, American Alchemy, Third Eye Drops and Weaponized.",
-     f'<section class="pg"><h1>Shows we cover</h1><p>Four shows to start. More will be added as the site grows.</p><div class="list">{cards}</div></section>', "shows", P)
+page("shows/", f"Shows we cover | {NAME}", f"The UFO and UAP podcasts The Listening Post summarizes: {SHOW_LIST}.",
+     f'<section class="pg"><h1>Shows we cover</h1><p>The shows we summarize so far. More will be added as the site grows.</p><div class="list">{cards}</div></section>', "shows", P)
 P = "../../"
 for k, s in SH.items():
     l = [e for e in EP if e["sh"] == k]
