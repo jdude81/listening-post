@@ -64,6 +64,10 @@ a{color:var(--v)}
 .cov .du{position:absolute;top:12px;left:14px;font:700 13px Inter,sans-serif;background:rgba(0,0,0,.35);padding:3px 9px;border-radius:12px}
 .cov.big .gn{font-size:clamp(32px,4.4vw,56px)}
 .cov.big{padding:22px 24px}
+.cov .th{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cov.yt::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.25) 55%,rgba(0,0,0,0))}
+.cov .pl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:12px;background:rgba(0,0,0,.6);display:grid;place-items:center}
+a:hover>.cov .pl{background:#c4302b}
 .card{padding:0;overflow:hidden;gap:0}
 a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-radius:0}
 .card .in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -135,7 +139,8 @@ const EM={
  aa:'<circle cx="100" cy="100" r="72" fill="none" stroke="#fff" stroke-width="5"/><path d="M100 30 L161 136 H39 Z" fill="none" stroke="#fff" stroke-width="5"/><rect x="58" y="58" width="84" height="84" fill="none" stroke="#fff" stroke-width="5"/><circle cx="100" cy="112" r="26" fill="none" stroke="#fff" stroke-width="5"/>',
  ted:'<path d="M24 100 Q100 30 176 100 Q100 170 24 100 Z" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="28" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="11" fill="#fff"/><path d="M100 150 q-10 18 0 30 q10-12 0-30z" fill="#fff"/>',
  weap:'<circle cx="100" cy="100" r="64" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="30" fill="none" stroke="#fff" stroke-width="6"/><path d="M100 14 V64 M100 136 V186 M14 100 H64 M136 100 H186" stroke="#fff" stroke-width="6"/>'};
-const cover=(e,big)=>`<div class="cov${big?' big':''}" style="background:linear-gradient(135deg,${SH[e.sh].c},${SH[e.sh].c}cc)"><svg class="em" viewBox="0 0 200 200" aria-hidden="true">${EM[e.sh]}</svg><span class="du">${len(e.m)}</span><span class="sn">${esc(SH[e.sh].n)}</span><span class="gn">${esc(e.g)}</span></div>`;
+const thumb=(e,big)=>`<img class="th" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.yt)}/${big?'maxresdefault':'hqdefault'}.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('maxresdefault','hqdefault')}else{this.parentNode.classList.remove('yt');this.remove()}">`;
+const cover=(e,big,play)=>`<div class="cov${big?' big':''}${e.yt?' yt':''}" style="background:linear-gradient(135deg,${SH[e.sh].c},${SH[e.sh].c}cc)">${e.yt?thumb(e,big):''}${play&&e.yt?'<span class="pl" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span>':''}<svg class="em" viewBox="0 0 200 200" aria-hidden="true"${e.yt?' style="display:none"':''}>${EM[e.sh]}</svg><span class="du">${len(e.m)}</span><span class="sn">${esc(SH[e.sh].n)}</span><span class="gn">${esc(e.g)}</span></div>`;
 const hrs=m=>`<div class="hrs" aria-label="${len(m)} long">${[0,1,2].map(i=>`<i class="${m>i*60+20?'f':''}"></i>`).join('')}</div>`;
 const tags=e=>`<div class="tags">${e.t.map(t=>`<a href="#topic-${t}">${esc(TP[t].n)}</a>`).join('')}</div>`;
 const card=e=>`<article class="card"><a class="cv" href="#ep-${e.s}" aria-label="${esc(e.h)}">${cover(e)}</a><div class="in"><h3><a href="#ep-${e.s}">${esc(e.h)}</a></h3><p>${esc(e.dk)}</p><div class="meta">${fd(e.d)}</div>${tags(e)}</div></article>`;
@@ -153,12 +158,12 @@ function home(){
 }
 function drawFeed(){
  const s=q.trim().toLowerCase();
- const r=EP.filter(e=>(filt==='all'||e.sh===filt)&&(!s||[e.h,e.o,e.g,SH[e.sh].n,...e.p,...e.k,...e.t.map(t=>TP[t].n)].join(' ').toLowerCase().includes(s)));
+ const r=EP.filter(e=>(filt==='all'||e.sh===filt)&&(!s||[e.h,e.o,e.g,SH[e.sh].n,...e.p,...e.tk,...e.t.map(t=>TP[t].n)].join(' ').toLowerCase().includes(s)));
  document.getElementById('feed').innerHTML=r.length?r.map(card).join(''):'<p class="empty">No episodes match that search.</p>';
 }
 function ep(e){
  const more=EP.filter(x=>x.sh===e.sh&&x!==e),S=SH[e.sh];
- app.innerHTML=`<article class="ep"><div>${cover(e,1)}<div class="kick" style="margin-top:18px"><a href="#show-${e.sh}">${esc(S.n)}</a> · ${esc(S.h)}</div><h1>${esc(e.h)}</h1>
+ app.innerHTML=`<article class="ep"><div>${e.yt?`<a href="https://www.youtube.com/watch?v=${esc(e.yt)}" aria-label="Watch on YouTube" style="display:block">${cover(e,1,1)}</a>`:cover(e,1)}<div class="kick" style="margin-top:18px"><a href="#show-${e.sh}">${esc(S.n)}</a> · ${esc(S.h)}</div><h1>${esc(e.h)}</h1>
  <p class="dek">${esc(e.dk)}</p>
  <div class="orig">${fd(e.d)} · ${len(e.m)} · with ${esc(e.g)}<br>Episode title: "${esc(e.o)}"</div>
  <div class="listen">${e.yt?`<a class="go" href="https://www.youtube.com/watch?v=${esc(e.yt)}">Watch on YouTube</a>`:''}${e.link?`<a class="go${e.yt?' alt':''}" href="${esc(e.link)}">Episode page</a>`:''}<a class="go alt" href="${S.ap}">Apple Podcasts</a><a class="go alt" href="https://open.spotify.com/search/${encodeURIComponent(S.n)}/podcasts">Spotify</a></div>
@@ -188,7 +193,7 @@ const route=()=>{
 };
 document.getElementById('foot').textContent=NOTE;
 addEventListener('hashchange',route);route();
-addEventListener('claude:export',e=>e.detail.setRows('#app',EP.map(x=>({Show:SH[x.sh].n,Date:x.d,Guest:x.g,Headline:x.h,Summary:x.p.join(' '),Link:'https://www.youtube.com/watch?v='+x.yt}))));
+addEventListener('claude:export',e=>e.detail.setRows('#app',EP.map(x=>({Show:SH[x.sh].n,Date:x.d,Guest:x.g,Headline:x.h,Summary:x.p.join(' '),Link:x.yt?'https://www.youtube.com/watch?v='+x.yt:(x.link||'')}))));
 })();
 </script>
 </body>
