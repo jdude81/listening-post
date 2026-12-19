@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Build The Listening Post as static pages from data/episodes.json and data/topics.json.
+
+Run from the repo root after changing either data file:  python3 build.py
+Writes index.html, episodes/<slug>/, shows/, topics/, about/, 404.html and sitemap.xml.
+Standard library only.
+"""
+import json, os, shutil, datetime
+from html import escape as _esc
+from urllib.parse import quote
+
+SITE = "https://jdude81.github.io/listening-post"  # change if the site moves to its own domain
+NAME = "The Listening Post"
+TAGLINE = "UFO podcast episodes, summarized"
+NOTE = ("The Listening Post is independent. Summaries are our own and do not imply sponsorship or "
+        "endorsement by any show. Claims are the speakers' own; we report who said what, and link to the original.")
+
+SH = {
+ "area52": dict(ap="https://podcasts.apple.com/us/podcast/debriefed-with-chris-ramsay/id1724258920", c="#1d3557", n="Area52", h="Chris Ramsay",
+   d="Long-form interviews, usually two to three hours, on UFO history, whistleblower claims and psychic research. New episodes most Fridays."),
+ "aa": dict(ap="https://podcasts.apple.com/us/podcast/american-alchemy/id1771917740", c="#8a5a1c", n="American Alchemy", h="Jesse Michels",
+   d="Deep dives into the history of UFOs, secret science and intelligence networks, often built around archival documents and recordings."),
+ "ted": dict(ap="https://podcasts.apple.com/us/podcast/third-eye-drops/id1091861630", c="#5326c9", n="Third Eye Drops", h="Michael Phillip",
+   d="Conversations on consciousness, altered states and the stranger edges of the UFO topic, often with academics."),
+ "weap": dict(ap="https://podcasts.apple.com/us/podcast/weaponized-with-jeremy-corbell-george-knapp/id1664299388", c="#a4161a", n="Weaponized", h="Jeremy Corbell & George Knapp",
+   d="Investigative show from two longtime UFO journalists, focused on whistleblowers, footage and government records."),
+}
+EM = {
+ "area52": '<circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="6"/><path d="M100 48 L150 138 H50 Z" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="108" r="10" fill="#fff"/>',
+ "aa": '<circle cx="100" cy="100" r="72" fill="none" stroke="#fff" stroke-width="5"/><path d="M100 30 L161 136 H39 Z" fill="none" stroke="#fff" stroke-width="5"/><rect x="58" y="58" width="84" height="84" fill="none" stroke="#fff" stroke-width="5"/><circle cx="100" cy="112" r="26" fill="none" stroke="#fff" stroke-width="5"/>',
+ "ted": '<path d="M24 100 Q100 30 176 100 Q100 170 24 100 Z" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="28" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="11" fill="#fff"/><path d="M100 150 q-10 18 0 30 q10-12 0-30z" fill="#fff"/>',
+ "weap": '<circle cx="100" cy="100" r="64" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="30" fill="none" stroke="#fff" stroke-width="6"/><path d="M100 14 V64 M100 136 V186 M14 100 H64 M136 100 H186" stroke="#fff" stroke-width="6"/>',
+}
+
+def esc(s): return _esc(str(s), quote=True)
+def fd(d):
+    x = datetime.date.fromisoformat(d); return f"{x:%b} {x.day}, {x.year}"
+def ln(m): return f"{m//60}h {m%60}m" if m >= 60 else f"{m}m"
+def plural(n, w): return f"{n} {w}{'' if n == 1 else 's'}"
+def yt_url(e): return f"https://www.youtube.com/watch?v={quote(e['yt'])}"
+def short(s, n=158):
+    return s if len(s) <= n else s[:n-1].rsplit(" ", 1)[0] + "…"
+
+EP = json.load(open("data/episodes.json", encoding="utf-8"))
+TP = json.load(open("data/topics.json", encoding="utf-8"))
+EP.sort(key=lambda e: e["d"], reverse=True)
+
+# Sanity checks: slugs unique and URL-safe, show and topic keys known.
+seen = set()
+for e in EP:
+    s = e["s"]
+    assert s and all(c.islower() or c.isdigit() or c == "-" for c in s), f"bad slug {s!r}"
+    assert s not in seen, f"duplicate slug {s!r}"; seen.add(s)
+    assert e["sh"] in SH, f"unknown show {e['sh']!r} in {s}"
+    for t in e["t"]: assert t in TP, f"unknown topic {t!r} in {s}"
+
+def topic_eps(k): return [e for e in EP if k in e["t"]]
+
+# ---------- page parts (P = relative prefix back to the site root) ----------
+def cover(e, P, big=False, play=False):
+    s = SH[e["sh"]]; yt = e.get("yt")
+    img = ""
+    if yt:
+        q = "maxresdefault" if big else "hqdefault"
+        img = (f'<img class="th" alt="" loading="{"eager" if big else "lazy"}" src="https://i.ytimg.com/vi/{quote(yt)}/{q}.jpg" '
+               "onerror=\"if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('maxresdefault','hqdefault')}"
+               "else{this.parentNode.classList.remove('yt');this.remove()}\">")
+    pl = ('<span class="pl" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span>'
+          if play and yt else "")
+    return (f'<div class="cov{" big" if big else ""}{" yt" if yt else ""}" style="background:linear-gradient(135deg,{s["c"]},{s["c"]}cc)">'
+            f'{img}{pl}<svg class="em" viewBox="0 0 200 200" aria-hidden="true">{EM[e["sh"]]}</svg>'
+            f'<span class="du">{ln(e["m"])}</span><span class="sn">{esc(s["n"])}</span><span class="gn">{esc(e["g"])}</span></div>')
+
+def tags(e, P):
+    return '<div class="tags">' + "".join(f'<a href="{P}topics/{t}/">{esc(TP[t]["n"])}</a>' for t in e["t"]) + "</div>"
+
+def card(e, P, data=False):
+    u = f'{P}episodes/{e["s"]}/'
+    attrs = ""
+    if data:
+        hay = " ".join([e["h"], e["o"], e["g"], SH[e["sh"]]["n"], *e["p"], *e["tk"], *[TP[t]["n"] for t in e["t"]]]).lower()
+        attrs = f' data-sh="{e["sh"]}" data-q="{esc(hay)}"'
+    return (f'<article class="card"{attrs}><a class="cv" href="{u}" aria-label="{esc(e["h"])}">{cover(e, P)}</a><div class="in">'
+            f'<h3><a href="{u}">{esc(e["h"])}</a></h3><p>{esc(e["dk"])}</p><div class="meta">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div>{tags(e, P)}</div></article>')
+
+def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst) + "</div>"
+
+def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
+    canon = f"{SITE}/{path}"
+    cur = ' aria-current="page"'
+    navs = [("", "Latest", "home"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("about/", "About", "about")]
+    navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
+    og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
+    ld = ""
+    if jsonld:
+        ld = '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{esc(canon)}">
+<meta property="og:site_name" content="{NAME}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(canon)}">
+{og}{ld}<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{P}assets/site.css">
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="logo" href="{P or './'}">{NAME}<small>Every UFO podcast, summarized</small></a>
+  <nav>{navhtml}</nav>
+</div></header>
+<main id="app" class="w">
+{body}
+</main>
+<footer class="foot"><div class="w">{esc(NOTE)}</div></footer>
+{extra}</body>
+</html>
+"""
+    out = path if path.endswith(".html") else os.path.join(path, "index.html")
+    if os.path.dirname(out): os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, "w", encoding="utf-8").write(html)
+
+# ---------- clean generated folders ----------
+for d in ("episodes", "shows", "topics", "about"):
+    shutil.rmtree(d, ignore_errors=True)
+
+# ---------- home ----------
+L = EP[0]; P = ""
+side = "".join(f'<li><a href="episodes/{e["s"]}/">{esc(e["h"])}</a><div class="meta">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div></li>' for e in EP[1:6])
+chips = "".join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{esc(n)}</button>'
+                for k, n in [("all", "All shows")] + [(k, v["n"]) for k, v in SH.items()])
+hours = round(sum(e["m"] for e in EP) / 60)
+home = f"""<section class="lead"><div><a href="episodes/{L["s"]}/" style="display:block;margin-bottom:16px">{cover(L, P, True)}</a><div class="kick">Latest · {esc(SH[L["sh"]]["n"])}</div><h1><a href="episodes/{L["s"]}/" style="color:inherit;text-decoration:none">{esc(L["h"])}</a></h1><p style="font-size:19px;margin:0 0 10px">{esc(L["dk"])}</p><div class="meta" style="margin-bottom:12px">{fd(L["d"])} · {ln(L["m"])} · with {esc(L["g"])}</div><a class="go" href="episodes/{L["s"]}/">Read the summary</a></div>
+<div class="side"><div class="stat"><div><b>{len(EP)}</b><span>episodes summarized</span></div><div><b>{hours} hrs</b><span>of listening, condensed</span></div></div><h2>Recently summarized</h2><ol>{side}</ol></div></section>
+<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
+<div class="feed" id="feed">{"".join(card(e, P, True) for e in EP)}</div><p class="empty" id="none" hidden>No episodes match that search.</p>"""
+home_js = """<script>
+(()=>{const h=location.hash.slice(1);const m=h.match(/^(ep|show|topic)-([a-z0-9-]+)$/);
+if(m){location.replace({ep:'episodes/',show:'shows/',topic:'topics/'}[m[1]]+m[2]+'/');return}
+if(['shows','topics','about'].includes(h)){location.replace(h+'/');return}
+let f='all',q='';const cards=[...document.querySelectorAll('#feed .card')],none=document.getElementById('none');
+const draw=()=>{const s=q.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(f==='all'||c.dataset.sh===f)&&(!s||c.dataset.q.includes(s));c.hidden=!ok;if(ok)n++});none.hidden=n>0};
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value;draw()});
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()});
+})();
+</script>
+"""
+page("index.html", f"{NAME}: {TAGLINE}",
+     "Plain-language summaries of new episodes from UFO and UAP podcasts including Area52, American Alchemy, Third Eye Drops and Weaponized: key takeaways, who said what, and links to listen.",
+     home, "home", P, jsonld={"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/"}, extra=home_js)
+
+# ---------- episodes ----------
+P = "../../"
+for e in EP:
+    S = SH[e["sh"]]; more = [x for x in EP if x["sh"] == e["sh"] and x is not e]
+    listen = ""
+    if e.get("yt"): listen += f'<a class="go" href="{yt_url(e)}">Watch on YouTube</a>'
+    if e.get("link"): listen += f'<a class="go{" alt" if e.get("yt") else ""}" href="{esc(e["link"])}">Episode page</a>'
+    listen += f'<a class="go alt" href="{S["ap"]}">Apple Podcasts</a><a class="go alt" href="https://open.spotify.com/search/{quote(S["n"])}/podcasts">Spotify</a>'
+    cov = f'<a href="{yt_url(e)}" aria-label="Watch on YouTube" style="display:block">{cover(e, P, True, True)}</a>' if e.get("yt") else cover(e, P, True)
+    quote_html = f'<blockquote class="pq"><p>“{esc(e["q"][0])}”</p><cite>{esc(e["q"][1])}</cite></blockquote>' if e.get("q") else ""
+    tlist = "".join(f'<li><a href="{P}topics/{t}/">{esc(TP[t]["n"])}</a> <span class="meta">· {plural(len(topic_eps(t)), "episode")}</span></li>' for t in e["t"])
+    mlist = "".join(f'<li><a href="{P}episodes/{x["s"]}/">{esc(x["h"])}</a><div class="meta">{fd(x["d"])}</div></li>' for x in more) or '<li class="meta">More episodes coming soon.</li>'
+    body = f"""<article class="ep"><div>{cov}<div class="kick" style="margin-top:18px"><a href="{P}shows/{e["sh"]}/">{esc(S["n"])}</a> · {esc(S["h"])}</div><h1>{esc(e["h"])}</h1>
+<p class="dek">{esc(e["dk"])}</p>
+<div class="orig">{fd(e["d"])} · {ln(e["m"])} · with {esc(e["g"])}<br>Episode title: "{esc(e["o"])}"</div>
+<div class="listen">{listen}</div>
+<section class="kt"><h2>Key takeaways</h2><ul>{"".join(f"<li>{esc(x)}</li>" for x in e["tk"])}</ul></section>
+{quote_html}
+<h2>The fuller story</h2><div class="body">{"".join(f"<p>{esc(x)}</p>" for x in e["p"])}</div>
+<p class="src">Summarized from the full episode transcript. {esc(NOTE)}</p></div>
+<aside><div class="box"><h3>Topics</h3><ul>{tlist}</ul></div>
+<div class="box"><h3>More from {esc(S["n"])}</h3><ul>{mlist}</ul></div></aside></article>"""
+    url = f"{SITE}/episodes/{e['s']}/"
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": e["h"], "description": e["dk"],
+          "datePublished": e["d"], "url": url, "publisher": {"@type": "Organization", "name": NAME},
+          "about": {"@type": "PodcastEpisode", "name": e["o"], "datePublished": e["d"],
+                    "partOfSeries": {"@type": "PodcastSeries", "name": S["n"]},
+                    **({"url": yt_url(e)} if e.get("yt") else {})}}
+    if e.get("yt"): ld["image"] = f"https://i.ytimg.com/vi/{quote(e['yt'])}/hqdefault.jpg"
+    page(f"episodes/{e['s']}/", f"{e['h']} ({S['n']}) | {NAME}",
+         short(f"{e['dk']} {S['n']} episode summary, {fd(e['d'])}."),
+         body, "", P, og_image=ld.get("image"), og_type="article", jsonld=ld)
+
+# ---------- shows ----------
+P = "../"
+cards = "".join(f'<a class="card" href="{k}/" style="padding:18px;gap:6px"><h3>{esc(s["n"])}</h3><div class="meta">{esc(s["h"])}</div><p>{esc(s["d"])}</p><div class="n">{plural(sum(e["sh"] == k for e in EP), "episode")}</div></a>' for k, s in SH.items())
+page("shows/", f"Shows we cover | {NAME}", "The UFO and UAP podcasts The Listening Post summarizes: Area52, American Alchemy, Third Eye Drops and Weaponized.",
+     f'<section class="pg"><h1>Shows we cover</h1><p>Four shows to start. More will be added as the site grows.</p><div class="list">{cards}</div></section>', "shows", P)
+P = "../../"
+for k, s in SH.items():
+    l = [e for e in EP if e["sh"] == k]
+    page(f"shows/{k}/", f"{s['n']} podcast episode summaries | {NAME}", short(f"Plain-language summaries of {s['n']} episodes, hosted by {s['h']}. {s['d']}"),
+         f'<section class="pg"><div class="crumb"><a href="{P}shows/">Shows</a></div><h1>{esc(s["n"])}</h1><p><span class="meta">Hosted by {esc(s["h"])}</span><br>{esc(s["d"])}</p><div class="meta">{plural(len(l), "episode")} summarized</div>{grid(l, P) if l else "<p class=empty>No episodes summarized yet.</p>"}</section>',
+         "shows", P)
+
+# ---------- topics ----------
+P = "../"
+# Topics with no episodes yet get no page (an empty page is thin content for search engines).
+LIVE = [t for t in TP if topic_eps(t)]
+ks = sorted(LIVE, key=lambda t: -len(topic_eps(t)))
+th = "".join(f'<th><span class="dot" style="width:10px;height:10px;background:{SH[k]["c"]};margin-right:6px"></span>{esc(SH[k]["n"])}</th>' for k in SH)
+rows = ""
+for t in ks:
+    cells = ""
+    for k in SH:
+        n = sum(1 for e in EP if e["sh"] == k and t in e["t"])
+        cells += f'<td>{f"""<span class="dot" title="{plural(n, "episode")}" style="width:{10+n*8}px;height:{10+n*8}px;background:{SH[k]["c"]}"></span>""" if n else ""}</td>'
+    rows += f'<tr><td><a href="{t}/">{esc(TP[t]["n"])}</a></td>{cells}</tr>'
+page("topics/", f"Topics across UFO podcasts | {NAME}", "Subjects that come up across UFO and UAP podcasts, from Skinwalker Ranch to Congress, with every episode that discusses each one.",
+     f'<section class="pg"><h1>Topics</h1><p>Subjects that come up across shows. Bigger dots mean more episodes; click a topic to see every episode that discusses it.</p><div class="mx"><table><thead><tr><th>Topic</th>{th}</tr></thead><tbody>{rows}</tbody></table></div></section>',
+     "topics", P)
+P = "../../"
+for t in LIVE:
+    v = TP[t]; l = topic_eps(t); shs = list(dict.fromkeys(SH[e["sh"]]["n"] for e in l))
+    meta = f'Discussed in {plural(len(l), "episode")} across {plural(len(shs), "show")}: {esc(", ".join(shs))}' if l else "No episodes yet."
+    page(f"topics/{t}/", f"{v['n']} in UFO podcasts | {NAME}", short(f"{v['d']} Summaries of every podcast episode that discusses it."),
+         f'<section class="pg"><div class="crumb"><a href="{P}topics/">Topics</a></div><div class="kick">Topic</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{meta}</div>{grid(l, P)}</section>',
+         "topics", P)
+
+# ---------- about, 404 ----------
+P = "../"
+page("about/", f"About | {NAME}", "Why The Listening Post exists and how its UFO podcast summaries are written.",
+     f'<section class="pg"><h1>About</h1><p>UFO podcasts run two to three hours and there are dozens of them. The Listening Post summarizes new episodes in plain language so you can see what was said, and decide what\'s worth a full listen.</p><p>Every summary reports what the guests and hosts claim, in their words, attributed to them. We don\'t vouch for the claims; we tell you who made them and where. Every summary links to the original episode.</p><p class="meta">{len(EP)} episodes from {len(SH)} shows so far, summarized from full transcripts. A weekly email is planned.</p></section>',
+     "about", P)
+# 404 is served at any depth, so it uses absolute links.
+P404 = SITE + "/"
+page("404.html", f"Page not found | {NAME}", "That page doesn't exist.",
+     f'<section class="pg"><h1>Page not found</h1><p>That page doesn\'t exist. <a href="{P404}">Go to the latest episodes</a>.</p></section>', "", P404)
+
+# ---------- sitemap ----------
+latest = EP[0]["d"]
+urls = [("", latest), ("shows/", latest), ("topics/", latest), ("about/", latest)]
+urls += [(f"episodes/{e['s']}/", e["d"]) for e in EP]
+urls += [(f"shows/{k}/", max([e["d"] for e in EP if e["sh"] == k], default=latest)) for k in SH]
+urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)], default=latest)) for t in LIVE]
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+sm += "".join(f"  <url><loc>{esc(SITE + '/' + u)}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
+sm += "</urlset>\n"
+open("sitemap.xml", "w", encoding="utf-8").write(sm)
+print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, sitemap with {len(urls)} URLs.")
