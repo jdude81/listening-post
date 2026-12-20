@@ -11,6 +11,7 @@ from urllib.parse import quote
 
 SITE = "https://jdude81.github.io/listening-post"  # change if the site moves to its own domain
 BD_USER = "uapdate"  # Buttondown username for the email signup form; empty hides the form
+BD_TAGS = False  # True shows Daily/Weekly checkboxes (Buttondown tags need a paid plan; set the tags in newsletter/config.json too)
 NAME = "UAPdate"
 TAGLINE = "UFO and UAP news and podcasts, made simple"
 NOTE = (f"{NAME} is independent. News briefs and summaries are our own and do not imply sponsorship or "
@@ -175,9 +176,9 @@ def signup(P):
             f'<div class="subrow"><label class="vh" for="sub-e">Email address</label>'
             f'<input id="sub-e" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>'
             f'<button type="submit">Subscribe</button></div>'
-            f'<fieldset><legend class="vh">Which emails</legend>'
+            + (f'<fieldset><legend class="vh">Which emails</legend>'
             f'<label><input type="checkbox" name="tag" value="daily" checked> Daily news</label>'
-            f'<label><input type="checkbox" name="tag" value="weekly" checked> Weekly podcasts</label></fieldset>'
+            f'<label><input type="checkbox" name="tag" value="weekly" checked> Weekly podcasts</label></fieldset>' if BD_TAGS else "") +
             f'<input type="hidden" name="embed" value="1"></form></section>')
 
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
