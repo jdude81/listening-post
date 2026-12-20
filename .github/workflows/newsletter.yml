@@ -1,0 +1,50 @@
+name: Newsletter
+
+# Daily news email after the morning news briefs land; weekly podcast email on Sundays.
+# newsletter/config.json decides whether emails are drafted in Buttondown or sent.
+on:
+  schedule:
+    - cron: "20 12 * * *"   # daily, about 7:20 a.m. Eastern
+    - cron: "0 14 * * 0"    # Sundays, about 9 a.m. Eastern
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "Which email (daily or weekly)"
+        default: "daily"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pick the email
+        id: kind
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then k="${{ github.event.inputs.kind }}"
+          elif [ "${{ github.event.schedule }}" = "0 14 * * 0" ]; then k=weekly
+          else k=daily; fi
+          echo "kind=$k" >> "$GITHUB_OUTPUT"
+      - name: Draft or send
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+        run: python newsletter/newsletter.py "${{ steps.kind.outputs.kind }}"
+      - name: Remember what went out
+        run: |
+          git config user.name "uapdate-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add newsletter/state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Newsletter: ${{ steps.kind.outputs.kind }} $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1

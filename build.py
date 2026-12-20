@@ -10,6 +10,8 @@ from html import escape as _esc
 from urllib.parse import quote
 
 SITE = "https://jdude81.github.io/listening-post"  # change if the site moves to its own domain
+BD_USER = "uapdate"  # Buttondown username for the email signup form; empty hides the form
+BD_TAGS = False  # True shows Daily/Weekly checkboxes (Buttondown tags need a paid plan; set the tags in newsletter/config.json too)
 NAME = "UAPdate"
 TAGLINE = "UFO and UAP news and podcasts, made simple"
 NOTE = (f"{NAME} is independent. News briefs and summaries are our own and do not imply sponsorship or "
@@ -166,6 +168,19 @@ def card(e, P, data=False):
 
 def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst) + "</div>"
 
+def signup(P):
+    if not BD_USER: return ""
+    return (f'<section class="sub w" aria-labelledby="sub-h"><div><h2 id="sub-h">Get UAPdate by email</h2>'
+            f'<p>The day\'s UFO and UAP news each morning, and a roundup of new podcast episodes every Sunday. Free, and you can unsubscribe anytime.</p></div>'
+            f'<form action="https://buttondown.com/api/emails/embed-subscribe/{esc(BD_USER)}" method="post" target="_blank">'
+            f'<div class="subrow"><label class="vh" for="sub-e">Email address</label>'
+            f'<input id="sub-e" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>'
+            f'<button type="submit">Subscribe</button></div>'
+            + (f'<fieldset><legend class="vh">Which emails</legend>'
+            f'<label><input type="checkbox" name="tag" value="daily" checked> Daily news</label>'
+            f'<label><input type="checkbox" name="tag" value="weekly" checked> Weekly podcasts</label></fieldset>' if BD_TAGS else "") +
+            f'<input type="hidden" name="embed" value="1"></form></section>')
+
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
@@ -200,7 +215,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
 <main id="app" class="w">
 {body}
 </main>
-<footer class="foot"><div class="w">{esc(NOTE)}</div></footer>
+{signup(P)}<footer class="foot"><div class="w">{esc(NOTE)}</div></footer>
 {extra}</body>
 </html>
 """
