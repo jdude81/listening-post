@@ -1,4 +1,4 @@
-name: Buttondown check (temporary)
+name: Buttondown test drafts (temporary)
 on:
   push:
     branches: [claude/project-thread-4qdloo]
@@ -6,18 +6,15 @@ on:
 permissions:
   contents: write
 jobs:
-  check:
+  drafts:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Look up newsletter username
+      - name: Create test drafts (draft mode; state not saved)
         env:
-          KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
         run: |
-          if [ -z "$KEY" ]; then echo "secret: missing" > newsletter/bd-check.txt; else
-            code=$(curl -s -o nl.json -w '%{http_code}' -H "Authorization: Token $KEY" -H "X-API-Version: 2026-04-01" https://api.buttondown.com/v1/newsletters)
-            echo "secret: present, http $code" > newsletter/bd-check.txt
-            python3 -c "import json;d=json.load(open('nl.json'));[print('username:',n.get('username'),'| name:',n.get('name')) for n in d.get('results',[])]" >> newsletter/bd-check.txt || head -c 300 nl.json >> newsletter/bd-check.txt
-          fi
+          { python3 newsletter/newsletter.py daily 2>&1; python3 newsletter/newsletter.py weekly 2>&1; } > newsletter/bd-check.txt || true
+          git checkout newsletter/state.json
           git config user.name "uapdate-bot"; git config user.email "actions@users.noreply.github.com"
-          git add newsletter/bd-check.txt; git commit -m "Buttondown check result"; git push
+          git add newsletter/bd-check.txt; git commit -m "Buttondown test draft result"; git push
