@@ -89,6 +89,35 @@ def status(k):
 def ev_badge(v): return f'<span class="ev ev-{v}">{EV[v]}</span>'
 def th_shows(k): return list(dict.fromkeys(SH[e["sh"]]["n"] for e, _ in mentions(k)))
 def th_last(k): return max((e["d"] for e, _ in mentions(k)), default="")
+# ---------- news ----------
+NW = json.load(open("data/news.json", encoding="utf-8")) if os.path.exists("data/news.json") else []
+KD = {"congress": "Congress", "records": "Records", "sightings": "Sightings", "claims": "Claims",
+      "international": "International", "science": "Science"}
+_ids = set()
+for n in NW:
+    assert n.get("id") and n["id"] not in _ids, f"missing or duplicate news id {n.get('id')!r}"
+    _ids.add(n["id"])
+    datetime.date.fromisoformat(n["d"])
+    assert n.get("h") and n.get("x"), f"news {n['id']} needs a headline and summary"
+    assert n.get("k") in KD, f"unknown news kind {n.get('k')!r} in {n['id']}"
+    assert n.get("src") and all(x.get("n") and x.get("u", "").startswith("https://") for x in n["src"]), f"news {n['id']} needs https sources"
+    for t in n.get("th", []): assert t in TH, f"unknown thread {t!r} in news {n['id']}"
+NW.sort(key=lambda n: n["d"], reverse=True)
+def news_on(th): return [n for n in NW if th in n.get("th", [])]
+def news_item(n, P, eps=True):
+    srcs = " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in n["src"])
+    rel = ""
+    if eps:
+        seen = []
+        for t in n.get("th", []):
+            for e, _ in mentions(t):
+                if e not in seen: seen.append(e)
+        if seen:
+            rel = ('<div class="nrel">Discussed on: ' + ", ".join(
+                f'<a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}, {fd(e["d"])}</a>' for e in seen) + "</div>")
+    return (f'<article class="ni" id="{esc(n["id"])}"><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div>'
+            f'<h3>{esc(n["h"])}</h3><p>{esc(n["x"])}</p><div class="nsrc">Source: {srcs}</div>{rel}</article>')
+
 TLIVE = sorted((k for k in TH if mentions(k)), key=lambda k: (th_last(k), len(mentions(k))), reverse=True)
 def th_card(k, P):
     v = TH[k]; m = mentions(k); best, disp = status(k); shs = th_shows(k)
@@ -138,7 +167,7 @@ def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst)
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
-    navs = [("", "Latest", "home"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
+    navs = [("", "Latest", "home"), ("news/", "News", "news"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
@@ -178,7 +207,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
     open(out, "w", encoding="utf-8").write(html)
 
 # ---------- clean generated folders ----------
-for d in ("episodes", "shows", "topics", "guests", "threads", "about"):
+for d in ("episodes", "shows", "topics", "guests", "threads", "news", "about"):
     shutil.rmtree(d, ignore_errors=True)
 
 # ---------- home ----------
@@ -187,9 +216,11 @@ side = "".join(f'<li><a href="episodes/{e["s"]}/">{esc(e["h"])}</a><div class="m
 chips = "".join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{esc(n)}</button>'
                 for k, n in [("all", "All shows")] + [(k, v["n"]) for k, v in SH.items()])
 hours = round(sum(e["m"] for e in EP) / 60)
+news_strip = (f'<section class="nstrip"><div class="mh"><h2>Latest UAP news</h2><a href="news/">All news</a></div>'
+              f'<div class="nlist">{"".join(news_item(n, P, eps=False) for n in NW[:3])}</div></section>') if NW else ""
 home = f"""<section class="lead"><div><a href="episodes/{L["s"]}/" style="display:block;margin-bottom:16px">{cover(L, P, True)}</a><div class="kick">Latest · {esc(SH[L["sh"]]["n"])}</div><h1><a href="episodes/{L["s"]}/" style="color:inherit;text-decoration:none">{esc(L["h"])}</a></h1><p style="font-size:19px;margin:0 0 10px">{esc(L["dk"])}</p><div class="meta" style="margin-bottom:12px">{fd(L["d"])} · {ln(L["m"])} · with {with_guests(L, P)}</div><a class="go" href="episodes/{L["s"]}/">Read the summary</a></div>
 <div class="side"><div class="stat"><div><b>{len(EP)}</b><span>episodes summarized</span></div><div><b>{hours} hrs</b><span>of listening, condensed</span></div></div><h2>Recently summarized</h2><ol>{side}</ol></div></section>
-<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
+{news_strip}<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
 <div class="feed" id="feed">{"".join(card(e, P, True) for e in EP)}</div><p class="empty" id="none" hidden>No episodes match that search.</p>"""
 home_js = """<script>
 (()=>{const h=location.hash.slice(1);const m=h.match(/^(ep|show|topic)-([a-z0-9-]+)$/);
@@ -225,7 +256,8 @@ for e in EP:
             other = [(x, oc) for x, oc in mentions(c["th"]) if x is not e]
             ol = "".join(f'<li><span class="sd" style="background:{SH[x["sh"]]["c"]}"></span><a href="{P}episodes/{x["s"]}/">{esc(SH[x["sh"]]["n"])}, {fd(x["d"])}</a>: {esc(oc["x"])}</li>' for x, oc in other)
             items += (f'<div class="cn"><div class="cnh"><b>{esc(TH[c["th"]]["n"])}</b>{ev_badge(c["ev"])}</div>'
-                      f'<p>{esc(c["x"])}</p>' + (f'<div class="also">Also discussed:</div><ul>{ol}</ul>' if ol else '<div class="also">Not yet discussed on other shows.</div>') + '</div>')
+                      f'<p>{esc(c["x"])}</p>' + (f'<div class="also">Also discussed:</div><ul>{ol}</ul>' if ol else '<div class="also">Not yet discussed on other shows.</div>')
+                      + (f'<div class="also">In the news:</div><ul>' + "".join(f'<li><a href="{P}news/#{esc(n["id"])}">{esc(n["h"])}</a> <span class="meta">{fd(n["d"])}</span></li>' for n in news_on(c["th"])) + '</ul>' if news_on(c["th"]) else '') + '</div>')
         conn = f'<section class="conns"><h2>Connections</h2><p class="meta">Storylines in this episode, and where else they have come up.</p>{items}</section>'
     gboxes = ""
     for k in e["gs"]:
@@ -307,6 +339,18 @@ for k in GLIVE:
          f'<section class="pg"><div class="crumb"><a href="{P}guests/">Guests</a></div><div class="kick">Guest</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">Appeared in {plural(len(l), "episode")} on {esc(", ".join(shs))}</div>{grid(l, P)}</section>',
          "guests", P, jsonld=ld)
 
+# ---------- news page ----------
+P = "../"
+_days = []
+for n in NW:
+    if not _days or _days[-1][0] != n["d"]: _days.append((n["d"], []))
+    _days[-1][1].append(n)
+nbody = "".join(f'<h2 class="nday">{fd(d)}</h2><div class="nlist">{"".join(news_item(n, P) for n in items)}</div>' for d, items in _days)
+page("news/", f"UFO and UAP news, made simple | {NAME}",
+     "The day's real UFO and UAP news in plain language: Congress, government records, sightings and claims, each with a link to the original source.",
+     f'<section class="pg"><h1>UAP news</h1><p>The real developments, in plain language, with a link to every source. Claims are reported as claims: who said it, and what has and hasn\'t been verified.</p>{nbody or "<p>No news yet.</p>"}</section>',
+     "news", P)
+
 # ---------- about, 404 ----------
 P = "../"
 page("about/", f"About | {NAME}", f"Why {NAME} exists and how its UFO podcast summaries are written.",
@@ -323,9 +367,10 @@ urls = [("", latest), ("shows/", latest), ("topics/", latest), ("guests/", lates
 urls += [(f"episodes/{e['s']}/", e["d"]) for e in EP]
 urls += [(f"shows/{k}/", max([e["d"] for e in EP if e["sh"] == k], default=latest)) for k in SH]
 urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)], default=latest)) for t in LIVE]
+urls += [("news/", NW[0]["d"])] if NW else []
 urls += [(f"guests/{k}/", max(e["d"] for e in guest_eps(k))) for k in GLIVE]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 sm += "".join(f"  <url><loc>{esc(SITE + '/' + u)}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
 sm += "</urlset>\n"
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
-print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, sitemap with {len(urls)} URLs.")
+print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, news page with {len(NW)} items, sitemap with {len(urls)} URLs.")
