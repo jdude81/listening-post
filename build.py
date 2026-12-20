@@ -243,7 +243,7 @@ pod_col = (f'<div class="col"><div class="colh"><h2>The podcasts</h2><a href="po
 xo_html = (f'<section class="xos"><div class="colh"><h2>Where the news meets the podcasts</h2></div>'
            f'<p class="meta" style="margin:0 0 12px">Stories that are making news and being discussed on the shows, side by side.</p>'
            f'<div class="xol">{"".join(xo_card(k, P) for k in XO)}</div></section>') if XO else ""
-home = f"""<section class="hero"><h1>UFO and UAP news and podcasts, made simple.</h1>
+home = f"""<section class="hero"><h1>UFOs and UAP, made simple</h1>
 <p>Every day we read the news and listen to the shows, then tell you what actually happened, who said what, and where to go for more.</p>
 <div class="hstat"><span><b>{len(NW)}</b> news stories</span><span><b>{len(EP)}</b> podcast episodes summarized</span><span><b>{hours} hrs</b> of listening, condensed</span><span><b>{len(SH)}</b> shows</span></div></section>
 <section class="split">{news_col}{pod_col}</section>
@@ -324,7 +324,7 @@ for e in EP:
     elif e.get("img"): ld["image"] = e["img"]
     page(f"episodes/{e['s']}/", f"{e['h']} ({S['n']}) | {NAME}",
          short(f"{e['dk']} {S['n']} episode summary, {fd(e['d'])}."),
-         body, "", P, og_image=ld.get("image"), og_type="article", jsonld=ld)
+         body, "podcasts", P, og_image=ld.get("image"), og_type="article", jsonld=ld)
 
 # ---------- shows ----------
 P = "../"
