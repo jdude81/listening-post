@@ -138,7 +138,7 @@ def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst)
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
-    navs = [("", "Latest", "home"), ("threads/", "Threads", "threads"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
+    navs = [("", "Latest", "home"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
@@ -187,13 +187,9 @@ side = "".join(f'<li><a href="episodes/{e["s"]}/">{esc(e["h"])}</a><div class="m
 chips = "".join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{esc(n)}</button>'
                 for k, n in [("all", "All shows")] + [(k, v["n"]) for k, v in SH.items()])
 hours = round(sum(e["m"] for e in EP) / 60)
-_cut = (datetime.date.fromisoformat(EP[0]["d"]) - datetime.timedelta(days=7)).isoformat()
-moved = [k for k in TLIVE if th_last(k) >= _cut][:4]
-moved_html = (f'<section class="moved"><div class="mh"><h2>Threads that moved this week</h2><a href="threads/">All threads</a></div>'
-              f'<div class="list">{"".join(th_card(k, P) for k in moved)}</div></section>') if moved else ""
 home = f"""<section class="lead"><div><a href="episodes/{L["s"]}/" style="display:block;margin-bottom:16px">{cover(L, P, True)}</a><div class="kick">Latest · {esc(SH[L["sh"]]["n"])}</div><h1><a href="episodes/{L["s"]}/" style="color:inherit;text-decoration:none">{esc(L["h"])}</a></h1><p style="font-size:19px;margin:0 0 10px">{esc(L["dk"])}</p><div class="meta" style="margin-bottom:12px">{fd(L["d"])} · {ln(L["m"])} · with {with_guests(L, P)}</div><a class="go" href="episodes/{L["s"]}/">Read the summary</a></div>
 <div class="side"><div class="stat"><div><b>{len(EP)}</b><span>episodes summarized</span></div><div><b>{hours} hrs</b><span>of listening, condensed</span></div></div><h2>Recently summarized</h2><ol>{side}</ol></div></section>
-{moved_html}<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
+<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
 <div class="feed" id="feed">{"".join(card(e, P, True) for e in EP)}</div><p class="empty" id="none" hidden>No episodes match that search.</p>"""
 home_js = """<script>
 (()=>{const h=location.hash.slice(1);const m=h.match(/^(ep|show|topic)-([a-z0-9-]+)$/);
@@ -228,7 +224,7 @@ for e in EP:
         for c in e["cl"]:
             other = [(x, oc) for x, oc in mentions(c["th"]) if x is not e]
             ol = "".join(f'<li><span class="sd" style="background:{SH[x["sh"]]["c"]}"></span><a href="{P}episodes/{x["s"]}/">{esc(SH[x["sh"]]["n"])}, {fd(x["d"])}</a>: {esc(oc["x"])}</li>' for x, oc in other)
-            items += (f'<div class="cn"><div class="cnh"><a href="{P}threads/{c["th"]}/">{esc(TH[c["th"]]["n"])}</a>{ev_badge(c["ev"])}</div>'
+            items += (f'<div class="cn"><div class="cnh"><b>{esc(TH[c["th"]]["n"])}</b>{ev_badge(c["ev"])}</div>'
                       f'<p>{esc(c["x"])}</p>' + (f'<div class="also">Also discussed:</div><ul>{ol}</ul>' if ol else '<div class="also">Not yet discussed on other shows.</div>') + '</div>')
         conn = f'<section class="conns"><h2>Connections</h2><p class="meta">Storylines in this episode, and where else they have come up.</p>{items}</section>'
     gboxes = ""
@@ -311,26 +307,6 @@ for k in GLIVE:
          f'<section class="pg"><div class="crumb"><a href="{P}guests/">Guests</a></div><div class="kick">Guest</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">Appeared in {plural(len(l), "episode")} on {esc(", ".join(shs))}</div>{grid(l, P)}</section>',
          "guests", P, jsonld=ld)
 
-# ---------- threads ----------
-P = "../"
-legend = "".join(f'<li>{ev_badge(k)} {d}</li>' for k, d in [
-    ("claim", "stated without a source"), ("secondhand", "the speaker relays what others told them"), ("firsthand", "the speaker describes their own experience or action"),
-    ("documents", "the speaker cites documents or records"), ("official", "confirmed by an official record or statement"), ("disputed", "someone in the episode pushes back")])
-page("threads/", f"Threads: storylines across UFO podcasts | {NAME}",
-     "The storylines that run across UFO and UAP podcasts, with every episode that discussed each one, who said what, and how strong the evidence is.",
-     f'<section class="pg"><h1>Threads</h1><p>The same storylines come up on different shows, often with new details. Each thread follows one of them across every episode we summarize: who said what, when, and on what basis.</p>'
-     f'<div class="list">{"".join(th_card(k, P) for k in TLIVE)}</div><h2 style="margin-top:32px">What the labels mean</h2><ul class="legend">{legend}</ul></section>', "threads", P)
-P = "../../"
-for k in TLIVE:
-    v = TH[k]; m = mentions(k); best, disp = status(k); shs = th_shows(k)
-    rows = "".join(f'<li><div class="tw"><span class="tdate">{fd(e["d"])}</span><span class="sd" style="background:{SH[e["sh"]]["c"]}"></span>{esc(SH[e["sh"]]["n"])}</div>'
-                   f'<div class="tb"><a href="{P}episodes/{e["s"]}/">{esc(e["h"])}</a><p>{esc(c["x"])}</p><div class="meta">{esc(c["who"])} · {ev_badge(c["ev"])}</div></div></li>' for e, c in m)
-    page(f"threads/{k}/", f"{v['n']}: what UFO podcasts are saying | {NAME}",
-         short(f"{v['d']} Every podcast episode that discussed it, who said what, and the evidence behind it."),
-         f'<section class="pg"><div class="crumb"><a href="{P}threads/">Threads</a></div><div class="kick">Thread</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p>'
-         f'<div>{ev_badge(best)}{ev_badge("disputed") if disp else ""}</div><div class="meta" style="margin-top:8px">{plural(len(m), "mention")} across {plural(len(shs), "show")}: {esc(", ".join(shs))}. The label shows the strongest basis cited so far. Labels describe what speakers rely on, not whether a claim is true.</div>'
-         f'<ol class="tline">{rows}</ol></section>', "threads", P)
-
 # ---------- about, 404 ----------
 P = "../"
 page("about/", f"About | {NAME}", f"Why {NAME} exists and how its UFO podcast summaries are written.",
@@ -348,9 +324,8 @@ urls += [(f"episodes/{e['s']}/", e["d"]) for e in EP]
 urls += [(f"shows/{k}/", max([e["d"] for e in EP if e["sh"] == k], default=latest)) for k in SH]
 urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)], default=latest)) for t in LIVE]
 urls += [(f"guests/{k}/", max(e["d"] for e in guest_eps(k))) for k in GLIVE]
-urls += [("threads/", latest)] + [(f"threads/{k}/", th_last(k)) for k in TLIVE]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 sm += "".join(f"  <url><loc>{esc(SITE + '/' + u)}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
 sm += "</urlset>\n"
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
-print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, {len(TLIVE)} thread pages, sitemap with {len(urls)} URLs.")
+print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, sitemap with {len(urls)} URLs.")
