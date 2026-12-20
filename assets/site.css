@@ -97,3 +97,7 @@ a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-
 .crumb{font-size:14px;color:var(--mute);margin-bottom:6px}.crumb a{color:var(--mute)}
 .cov.yt .em{display:none}
 @media(max-width:480px){.top nav{gap:0}.top nav a{padding:10px 7px;font-size:15px}}
+.cov .art{position:absolute;right:16px;top:50%;transform:translateY(-50%);height:76%;aspect-ratio:1;object-fit:cover;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.35);z-index:-1}
+.cov.has-art .em{display:none}
+.cov.has-art .sn,.cov.has-art .gn{max-width:52%}
+.card .cov.has-art .gn{font-size:clamp(18px,1.9vw,24px)}

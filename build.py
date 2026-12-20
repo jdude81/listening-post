@@ -60,6 +60,7 @@ for e in EP:
     assert s not in seen, f"duplicate slug {s!r}"; seen.add(s)
     assert e["sh"] in SH, f"unknown show {e['sh']!r} in {s}"
     for t in e["t"]: assert t in TP, f"unknown topic {t!r} in {s}"
+    assert not e.get("img") or str(e["img"]).startswith("https://"), f"img must be an https URL in {s}"
     assert isinstance(e.get("gs"), list), f"missing gs list in {s}"
     for k in e["gs"]: assert k in GU, f"unknown guest {k!r} in {s}"
 for k in GU:
@@ -82,9 +83,13 @@ def cover(e, P, big=False, play=False):
         img = (f'<img class="th" alt="" loading="{"eager" if big else "lazy"}" src="https://i.ytimg.com/vi/{quote(yt)}/{q}.jpg" '
                "onerror=\"if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('maxresdefault','hqdefault')}"
                "else{this.parentNode.classList.remove('yt');this.remove()}\">")
+    art = e.get("img") if not yt else None
+    if art:  # square podcast artwork, shown as a tile on the show-colored cover
+        img = (f'<img class="art" alt="" loading="{"eager" if big else "lazy"}" src="{esc(art)}" '
+               "onerror=\"this.parentNode.classList.remove('has-art');this.remove()\">")
     pl = ('<span class="pl" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span>'
           if play and yt else "")
-    return (f'<div class="cov{" big" if big else ""}{" yt" if yt else ""}" style="background:linear-gradient(135deg,{s["c"]},{s["c"]}cc)">'
+    return (f'<div class="cov{" big" if big else ""}{" yt" if yt else ""}{" has-art" if art else ""}" style="background:linear-gradient(135deg,{s["c"]},{s["c"]}cc)">'
             f'{img}{pl}<svg class="em" viewBox="0 0 200 200" aria-hidden="true">{EM[e["sh"]]}</svg>'
             f'<span class="du">{ln(e["m"])}</span><span class="sn">{esc(s["n"])}</span><span class="gn">{esc(e["g"])}</span></div>')
 
@@ -207,6 +212,7 @@ for e in EP:
                     "partOfSeries": {"@type": "PodcastSeries", "name": S["n"]},
                     **({"url": yt_url(e)} if e.get("yt") else {})}}
     if e.get("yt"): ld["image"] = f"https://i.ytimg.com/vi/{quote(e['yt'])}/hqdefault.jpg"
+    elif e.get("img"): ld["image"] = e["img"]
     page(f"episodes/{e['s']}/", f"{e['h']} ({S['n']}) | {NAME}",
          short(f"{e['dk']} {S['n']} episode summary, {fd(e['d'])}."),
          body, "", P, og_image=ld.get("image"), og_type="article", jsonld=ld)
