@@ -97,7 +97,7 @@ def tag_id(key, name):
     for t in page.get("results", []):
         if t.get("name") == name:
             return t["id"]
-    return call("POST", "/tags", key, {"name": name})["id"]
+    return call("POST", "/tags", key, {"name": name, "color": "#5326c9"})["id"]
 
 
 def main():

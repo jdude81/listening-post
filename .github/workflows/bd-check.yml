@@ -18,3 +18,4 @@ jobs:
           git checkout newsletter/state.json
           git config user.name "uapdate-bot"; git config user.email "actions@users.noreply.github.com"
           git add newsletter/bd-check.txt; git commit -m "Buttondown test draft result"; git push
+# run 2
