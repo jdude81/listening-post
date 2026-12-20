@@ -101,3 +101,24 @@ a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-
 .cov.has-art .em{display:none}
 .cov.has-art .sn,.cov.has-art .gn{max-width:52%}
 .card .cov.has-art .gn{font-size:clamp(18px,1.9vw,24px)}
+/* threads */
+.ev{display:inline-block;font:600 13px Inter,sans-serif;padding:2px 9px;border-radius:12px;margin:0 6px 4px 0;border:1.5px solid currentColor;white-space:nowrap}
+.ev-claim{color:light-dark(#8a8494,#a39db0)}.ev-secondhand{color:light-dark(#9a6b00,#e0b450)}.ev-firsthand{color:light-dark(#2f5aa8,#8fb2f0)}
+.ev-documents{color:light-dark(#0f6e6b,#5fd0c8)}.ev-official{color:light-dark(#1f7a2e,#7fd68e)}.ev-disputed{color:#c8261b}
+.xs{font-size:12px;background:var(--v);color:var(--bg);padding:1px 7px;border-radius:10px;margin-left:6px;font-weight:700}
+.thc{text-decoration:none;color:var(--ink)}.thc h3{font-size:20px}
+.moved{margin:4px 0 26px;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+.moved .mh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.moved h2{font-size:24px}
+.conns{margin:26px 0 8px;max-width:68ch}.conns h2{margin:0 0 4px}
+.cn{border:1.5px solid var(--rule);border-left:5px solid var(--v);border-radius:8px;padding:14px 16px;margin-top:12px;background:var(--card)}
+.cnh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.cnh a{font:700 19px/1.2 Newsreader,Georgia,serif;color:var(--ink)}
+.cn p{margin:0 0 8px;font-size:16px}.also{font-size:14px;font-weight:600;color:var(--mute)}
+.cn ul{margin:6px 0 0;padding-left:0;list-style:none}.cn li{font-size:15px;padding:6px 0;border-top:1px solid var(--rule)}
+.sd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tline{list-style:none;padding:0;margin:26px 0 0;border-left:3px solid var(--ink)}
+.tline li{position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:0 0 26px 22px}
+.tline li::before{content:"";position:absolute;left:-9px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--v);border:3px solid var(--bg)}
+.tw{font-size:14px;color:var(--mute)}.tdate{display:block;font-weight:700;color:var(--ink);font-size:15px}
+.tb a{font:700 19px/1.25 Newsreader,Georgia,serif;color:var(--ink)}.tb p{margin:6px 0;font-size:16px;max-width:66ch}
+.legend{list-style:none;padding:0}.legend li{padding:6px 0}
+@media(max-width:640px){.tline li{grid-template-columns:1fr;gap:4px}}

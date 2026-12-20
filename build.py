@@ -50,6 +50,11 @@ def short(s, n=158):
 EP = json.load(open("data/episodes.json", encoding="utf-8"))
 TP = json.load(open("data/topics.json", encoding="utf-8"))
 GU = json.load(open("data/guests.json", encoding="utf-8"))
+TH = json.load(open("data/threads.json", encoding="utf-8")) if os.path.exists("data/threads.json") else {}
+# Evidence levels for what an episode says about a thread, weakest to strongest.
+EV = {"claim": "Unsourced claim", "secondhand": "Secondhand account", "firsthand": "Firsthand account",
+      "documents": "Documents cited", "official": "Official record", "disputed": "Disputed"}
+EV_RANK = ["claim", "secondhand", "firsthand", "documents", "official"]
 EP.sort(key=lambda e: e["d"], reverse=True)
 
 # Sanity checks: slugs unique and URL-safe, show and topic keys known.
@@ -63,11 +68,34 @@ for e in EP:
     assert not e.get("img") or str(e["img"]).startswith("https://"), f"img must be an https URL in {s}"
     assert isinstance(e.get("gs"), list), f"missing gs list in {s}"
     for k in e["gs"]: assert k in GU, f"unknown guest {k!r} in {s}"
+    for c in e.setdefault("cl", []):
+        assert c.get("th") in TH, f"unknown thread {c.get('th')!r} in {s}"
+        assert c.get("ev") in EV, f"unknown evidence level {c.get('ev')!r} in {s}"
+        assert c.get("x") and c.get("who"), f"thread mention missing x or who in {s}"
+for k in TH:
+    assert k and all(c.islower() or c.isdigit() or c == "-" for c in k), f"bad thread key {k!r}"
 for k in GU:
     assert k and all(c.islower() or c.isdigit() or c == "-" for c in k), f"bad guest key {k!r}"
 
 def topic_eps(k): return [e for e in EP if k in e["t"]]
 def guest_eps(k): return [e for e in EP if k in e["gs"]]
+def mentions(k):
+    """(episode, mention) pairs for a thread, oldest first."""
+    return sorted(((e, c) for e in EP for c in e["cl"] if c["th"] == k), key=lambda p: p[0]["d"])
+def status(k):
+    m = mentions(k); evs = [c["ev"] for _, c in m]
+    best = max((v for v in evs if v in EV_RANK), key=EV_RANK.index, default="claim")
+    return best, "disputed" in evs
+def ev_badge(v): return f'<span class="ev ev-{v}">{EV[v]}</span>'
+def th_shows(k): return list(dict.fromkeys(SH[e["sh"]]["n"] for e, _ in mentions(k)))
+def th_last(k): return max((e["d"] for e, _ in mentions(k)), default="")
+TLIVE = sorted((k for k in TH if mentions(k)), key=lambda k: (th_last(k), len(mentions(k))), reverse=True)
+def th_card(k, P):
+    v = TH[k]; m = mentions(k); best, disp = status(k); shs = th_shows(k)
+    cross = ' <span class="xs">Across shows</span>' if len(shs) > 1 else ""
+    return (f'<a class="card thc" href="{P}threads/{k}/"><div class="in"><div class="kick">Thread{cross}</div><h3>{esc(v["n"])}</h3><p>{esc(v["d"])}</p>'
+            f'<div>{ev_badge(best)}{ev_badge("disputed") if disp else ""}</div>'
+            f'<div class="meta">{plural(len(m), "mention")} · {esc(", ".join(shs))} · updated {fd(th_last(k))}</div></div></a>')
 
 def with_guests(e, P):
     """The episode's guest line, with each listed guest linked to their page."""
@@ -110,7 +138,7 @@ def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst)
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
-    navs = [("", "Latest", "home"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
+    navs = [("", "Latest", "home"), ("threads/", "Threads", "threads"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
@@ -150,7 +178,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
     open(out, "w", encoding="utf-8").write(html)
 
 # ---------- clean generated folders ----------
-for d in ("episodes", "shows", "topics", "guests", "about"):
+for d in ("episodes", "shows", "topics", "guests", "threads", "about"):
     shutil.rmtree(d, ignore_errors=True)
 
 # ---------- home ----------
@@ -159,9 +187,13 @@ side = "".join(f'<li><a href="episodes/{e["s"]}/">{esc(e["h"])}</a><div class="m
 chips = "".join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{esc(n)}</button>'
                 for k, n in [("all", "All shows")] + [(k, v["n"]) for k, v in SH.items()])
 hours = round(sum(e["m"] for e in EP) / 60)
+_cut = (datetime.date.fromisoformat(EP[0]["d"]) - datetime.timedelta(days=7)).isoformat()
+moved = [k for k in TLIVE if th_last(k) >= _cut][:4]
+moved_html = (f'<section class="moved"><div class="mh"><h2>Threads that moved this week</h2><a href="threads/">All threads</a></div>'
+              f'<div class="list">{"".join(th_card(k, P) for k in moved)}</div></section>') if moved else ""
 home = f"""<section class="lead"><div><a href="episodes/{L["s"]}/" style="display:block;margin-bottom:16px">{cover(L, P, True)}</a><div class="kick">Latest · {esc(SH[L["sh"]]["n"])}</div><h1><a href="episodes/{L["s"]}/" style="color:inherit;text-decoration:none">{esc(L["h"])}</a></h1><p style="font-size:19px;margin:0 0 10px">{esc(L["dk"])}</p><div class="meta" style="margin-bottom:12px">{fd(L["d"])} · {ln(L["m"])} · with {with_guests(L, P)}</div><a class="go" href="episodes/{L["s"]}/">Read the summary</a></div>
 <div class="side"><div class="stat"><div><b>{len(EP)}</b><span>episodes summarized</span></div><div><b>{hours} hrs</b><span>of listening, condensed</span></div></div><h2>Recently summarized</h2><ol>{side}</ol></div></section>
-<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
+{moved_html}<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
 <div class="feed" id="feed">{"".join(card(e, P, True) for e in EP)}</div><p class="empty" id="none" hidden>No episodes match that search.</p>"""
 home_js = """<script>
 (()=>{const h=location.hash.slice(1);const m=h.match(/^(ep|show|topic)-([a-z0-9-]+)$/);
@@ -190,6 +222,15 @@ for e in EP:
     quote_html = f'<blockquote class="pq"><p>“{esc(e["q"][0])}”</p><cite>{esc(e["q"][1])}</cite></blockquote>' if e.get("q") else ""
     tlist = "".join(f'<li><a href="{P}topics/{t}/">{esc(TP[t]["n"])}</a> <span class="meta">· {plural(len(topic_eps(t)), "episode")}</span></li>' for t in e["t"])
     mlist = "".join(f'<li><a href="{P}episodes/{x["s"]}/">{esc(x["h"])}</a><div class="meta">{fd(x["d"])}</div></li>' for x in more) or '<li class="meta">More episodes coming soon.</li>'
+    conn = ""
+    if e["cl"]:
+        items = ""
+        for c in e["cl"]:
+            other = [(x, oc) for x, oc in mentions(c["th"]) if x is not e]
+            ol = "".join(f'<li><span class="sd" style="background:{SH[x["sh"]]["c"]}"></span><a href="{P}episodes/{x["s"]}/">{esc(SH[x["sh"]]["n"])}, {fd(x["d"])}</a>: {esc(oc["x"])}</li>' for x, oc in other)
+            items += (f'<div class="cn"><div class="cnh"><a href="{P}threads/{c["th"]}/">{esc(TH[c["th"]]["n"])}</a>{ev_badge(c["ev"])}</div>'
+                      f'<p>{esc(c["x"])}</p>' + (f'<div class="also">Also discussed:</div><ul>{ol}</ul>' if ol else '<div class="also">Not yet discussed on other shows.</div>') + '</div>')
+        conn = f'<section class="conns"><h2>Connections</h2><p class="meta">Storylines in this episode, and where else they have come up.</p>{items}</section>'
     gboxes = ""
     for k in e["gs"]:
         other = [x for x in guest_eps(k) if x is not e]
@@ -201,7 +242,7 @@ for e in EP:
 <div class="listen">{listen}</div>
 <section class="kt"><h2>Key takeaways</h2><ul>{"".join(f"<li>{esc(x)}</li>" for x in e["tk"])}</ul></section>
 {quote_html}
-<h2>The fuller story</h2><div class="body">{"".join(f"<p>{esc(x)}</p>" for x in e["p"])}</div>
+{conn}<h2>The fuller story</h2><div class="body">{"".join(f"<p>{esc(x)}</p>" for x in e["p"])}</div>
 <p class="src">Summarized from the full episode transcript. {esc(NOTE)}</p></div>
 <aside><div class="box"><h3>Topics</h3><ul>{tlist}</ul></div>
 <div class="box"><h3>More from {esc(S["n"])}</h3><ul>{mlist}</ul></div>{gboxes}</aside></article>"""
@@ -270,6 +311,26 @@ for k in GLIVE:
          f'<section class="pg"><div class="crumb"><a href="{P}guests/">Guests</a></div><div class="kick">Guest</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">Appeared in {plural(len(l), "episode")} on {esc(", ".join(shs))}</div>{grid(l, P)}</section>',
          "guests", P, jsonld=ld)
 
+# ---------- threads ----------
+P = "../"
+legend = "".join(f'<li>{ev_badge(k)} {d}</li>' for k, d in [
+    ("claim", "stated without a source"), ("secondhand", "the speaker relays what others told them"), ("firsthand", "the speaker describes their own experience or action"),
+    ("documents", "the speaker cites documents or records"), ("official", "confirmed by an official record or statement"), ("disputed", "someone in the episode pushes back")])
+page("threads/", f"Threads: storylines across UFO podcasts | {NAME}",
+     "The storylines that run across UFO and UAP podcasts, with every episode that discussed each one, who said what, and how strong the evidence is.",
+     f'<section class="pg"><h1>Threads</h1><p>The same storylines come up on different shows, often with new details. Each thread follows one of them across every episode we summarize: who said what, when, and on what basis.</p>'
+     f'<div class="list">{"".join(th_card(k, P) for k in TLIVE)}</div><h2 style="margin-top:32px">What the labels mean</h2><ul class="legend">{legend}</ul></section>', "threads", P)
+P = "../../"
+for k in TLIVE:
+    v = TH[k]; m = mentions(k); best, disp = status(k); shs = th_shows(k)
+    rows = "".join(f'<li><div class="tw"><span class="tdate">{fd(e["d"])}</span><span class="sd" style="background:{SH[e["sh"]]["c"]}"></span>{esc(SH[e["sh"]]["n"])}</div>'
+                   f'<div class="tb"><a href="{P}episodes/{e["s"]}/">{esc(e["h"])}</a><p>{esc(c["x"])}</p><div class="meta">{esc(c["who"])} · {ev_badge(c["ev"])}</div></div></li>' for e, c in m)
+    page(f"threads/{k}/", f"{v['n']}: what UFO podcasts are saying | {NAME}",
+         short(f"{v['d']} Every podcast episode that discussed it, who said what, and the evidence behind it."),
+         f'<section class="pg"><div class="crumb"><a href="{P}threads/">Threads</a></div><div class="kick">Thread</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p>'
+         f'<div>{ev_badge(best)}{ev_badge("disputed") if disp else ""}</div><div class="meta" style="margin-top:8px">{plural(len(m), "mention")} across {plural(len(shs), "show")}: {esc(", ".join(shs))}. The label shows the strongest basis cited so far. Labels describe what speakers rely on, not whether a claim is true.</div>'
+         f'<ol class="tline">{rows}</ol></section>', "threads", P)
+
 # ---------- about, 404 ----------
 P = "../"
 page("about/", f"About | {NAME}", f"Why {NAME} exists and how its UFO podcast summaries are written.",
@@ -287,8 +348,9 @@ urls += [(f"episodes/{e['s']}/", e["d"]) for e in EP]
 urls += [(f"shows/{k}/", max([e["d"] for e in EP if e["sh"] == k], default=latest)) for k in SH]
 urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)], default=latest)) for t in LIVE]
 urls += [(f"guests/{k}/", max(e["d"] for e in guest_eps(k))) for k in GLIVE]
+urls += [("threads/", latest)] + [(f"threads/{k}/", th_last(k)) for k in TLIVE]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 sm += "".join(f"  <url><loc>{esc(SITE + '/' + u)}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
 sm += "</urlset>\n"
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
-print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, sitemap with {len(urls)} URLs.")
+print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, {len(TLIVE)} thread pages, sitemap with {len(urls)} URLs.")

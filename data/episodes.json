@@ -35,7 +35,33 @@
    "If it's true, it'll be the craziest thing I've ever heard of.",
    "Rep. Eric Burlison"
   ],
-  "link": ""
+  "link": "",
+  "cl": [
+   {
+    "th": "two-materials",
+    "x": "Burlison says a whistleblower described two materials tested in several labs that seem linked at a distance, and that subjects given one could reportedly move the other. He has heard hours of audio testimony but has not seen lab reports.",
+    "who": "Rep. Eric Burlison",
+    "ev": "secondhand"
+   },
+   {
+    "th": "preservation-letters",
+    "x": "Burlison says he has sent 13 records-preservation letters to the companies and agencies the whistleblower named, with answers due within weeks.",
+    "who": "Rep. Eric Burlison",
+    "ev": "firsthand"
+   },
+   {
+    "th": "disclosure-act",
+    "x": "Burlison says he forced the amendment onto the House bill, and that it was dropped in the Senate because the Pentagon and intelligence agencies wanted to keep control of disclosure.",
+    "who": "Rep. Eric Burlison",
+    "ev": "firsthand"
+   },
+   {
+    "th": "house-inquiry",
+    "x": "Burlison says the House task force won't be renewed, and that he, Rep. Luna and Rep. Burchett plan to keep investigating on their own.",
+    "who": "Rep. Eric Burlison",
+    "ev": "firsthand"
+   }
+  ]
  },
  {
   "s": "kripal",
@@ -71,7 +97,8 @@
   "yt": "3xJv-fmO2qc",
   "img": "https://megaphone-images.spotifycdn.com/podcasts/5a53ce00-fbcb-11f1-9493-23e15c2ed118/image/61619e25334a4d68e031fc0a55c21ede.jpg?max-w=3000&max-h=3000&fit=crop&auto=format,compress",
   "link": "",
-  "src": "t"
+  "src": "t",
+  "cl": []
  },
  {
   "s": "mallozzi",
@@ -108,7 +135,8 @@
   "yt": "wE_hmeP-Q30",
   "img": "https://megaphone-images.spotifycdn.com/podcasts/ec607586-fa50-11f1-a42d-031bd58b8e9c/image/4757bf2673bd569713049f92911ba3b6.png?max-w=3000&max-h=3000&fit=crop&auto=format,compress",
   "link": "https://youtu.be/wE_hmeP-Q30",
-  "src": "t"
+  "src": "t",
+  "cl": []
  },
  {
   "s": "cline",
@@ -146,7 +174,8 @@
   "yt": "hcaZQfwtezA",
   "img": "https://megaphone-images.spotifycdn.com/podcasts/976474f0-c7d4-11f1-ab21-634202726b13/image/6b9996dc65204346e5ee3e204a340c7d.jpeg?max-w=3000&max-h=3000&fit=crop&auto=format,compress",
   "link": "",
-  "src": "t"
+  "src": "t",
+  "cl": []
  },
  {
   "s": "hancock",
@@ -184,7 +213,21 @@
   "yt": null,
   "img": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/45878816/bccd295c442dc625.jpg",
   "link": "https://podcasters.spotify.com/pod/show/reality-check-nn/episodes/Have-UFOs-been-monitoring-Americas-nuclear-weapons-for-80-years---Reality-Check-e3u1neh",
-  "src": "t"
+  "src": "t",
+  "cl": [
+   {
+    "th": "jfk-records",
+    "x": "Hancock says documents show Kennedy asked about UFO information in the context of possible space cooperation with the Soviets, but he doesn't think UFOs were behind the assassination.",
+    "who": "Larry Hancock",
+    "ev": "documents"
+   },
+   {
+    "th": "nuclear-sites",
+    "x": "Hancock says the best reports from 1944 to the mid-1970s cluster on atomic sites, following the weapons program from Hanford to assembly, storage and deployment, based on records he has reviewed.",
+    "who": "Larry Hancock",
+    "ev": "documents"
+   }
+  ]
  },
  {
   "s": "lear",
@@ -222,7 +265,27 @@
   "yt": null,
   "img": "https://megaphone-images.spotifycdn.com/podcasts/e7368ae6-87c2-11ed-8b12-eb9c4b2aac11/image/648b174cc812bb6c5b45e888c0998f9f.jpg?max-w=3000&max-h=3000&fit=crop&auto=format,compress",
   "link": "",
-  "src": "t"
+  "src": "t",
+  "cl": [
+   {
+    "th": "disclosure-act",
+    "x": "The hosts say the UAP Disclosure Act was dropped from the defense bill again in a closed-door meeting.",
+    "who": "Jeremy Corbell and George Knapp",
+    "ev": "secondhand"
+   },
+   {
+    "th": "lazar-s4",
+    "x": "In an archival interview, John Lear says he visited Los Alamos with Lazar and claims insiders helped Lazar get to Groom Lake to test how information would spread.",
+    "who": "John Lear",
+    "ev": "claim"
+   },
+   {
+    "th": "jfk-records",
+    "x": "Knapp praises a House task force review of JFK records that he says points to CIA involvement in the assassination.",
+    "who": "George Knapp",
+    "ev": "documents"
+   }
+  ]
  },
  {
   "s": "barber-materials",
@@ -256,6 +319,26 @@
   "yt": null,
   "img": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/45878816/bccd295c442dc625.jpg",
   "link": "https://podcasters.spotify.com/pod/show/reality-check-nn/episodes/Jake-Barbers-bombshell-UFO-claims-Biological-materials-that-levitate---Reality-Check-e3u29bh",
-  "src": "t"
+  "src": "t",
+  "cl": [
+   {
+    "th": "two-materials",
+    "x": "Coulthart summarizes Barber's account, from interviews with scientists, of an egg-shaped biological material and a liquid that could affect it at a distance, with reports of levitation and human testing. He calls it unverified but says he independently knows the program code names.",
+    "who": "Ross Coulthart, relaying Jake Barber",
+    "ev": "secondhand"
+   },
+   {
+    "th": "preservation-letters",
+    "x": "Coulthart says records-preservation requests have gone to agencies, labs and contractors.",
+    "who": "Ross Coulthart",
+    "ev": "secondhand"
+   },
+   {
+    "th": "house-inquiry",
+    "x": "Coulthart doubts a public UAP hearing will happen before the January handover and says he has heard concerns the inquiry could be moved under new Democratic leadership.",
+    "who": "Ross Coulthart",
+    "ev": "secondhand"
+   }
+  ]
  }
 ]
