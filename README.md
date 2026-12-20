@@ -1,4 +1,4 @@
-# The Listening Post
+# UAPdate
 
 Plain-language summaries of UFO and UAP podcast episodes, with links to the originals.
 

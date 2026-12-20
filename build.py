@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build The Listening Post as static pages from data/episodes.json and data/topics.json.
+"""Build UAPdate as static pages from data/episodes.json and data/topics.json.
 
 Run from the repo root after changing either data file:  python3 build.py
 Writes index.html, episodes/<slug>/, shows/, topics/, about/, 404.html and sitemap.xml.
@@ -10,9 +10,9 @@ from html import escape as _esc
 from urllib.parse import quote
 
 SITE = "https://jdude81.github.io/listening-post"  # change if the site moves to its own domain
-NAME = "The Listening Post"
-TAGLINE = "UFO podcast episodes, summarized"
-NOTE = ("The Listening Post is independent. Summaries are our own and do not imply sponsorship or "
+NAME = "UAPdate"
+TAGLINE = "UFO and UAP podcasts, made simple"
+NOTE = (f"{NAME} is independent. Summaries are our own and do not imply sponsorship or "
         "endorsement by any show. Claims are the speakers' own; we report who said what, and link to the original.")
 
 SH = {  # the order here is the order shows appear on the site
@@ -135,7 +135,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
 </head>
 <body>
 <header class="top"><div class="w">
-  <a class="logo" href="{P or './'}">{NAME}<small>Every UFO podcast, summarized</small></a>
+  <a class="logo" href="{P or './'}">{NAME}<small>{TAGLINE}</small></a>
   <nav>{navhtml}</nav>
 </div></header>
 <main id="app" class="w">
@@ -220,7 +220,7 @@ for e in EP:
 # ---------- shows ----------
 P = "../"
 cards = "".join(f'<a class="card" href="{k}/" style="padding:18px;gap:6px"><h3>{esc(s["n"])}</h3><div class="meta">{esc(s["h"])}</div><p>{esc(s["d"])}</p><div class="n">{plural(sum(e["sh"] == k for e in EP), "episode")}</div></a>' for k, s in SH.items())
-page("shows/", f"Shows we cover | {NAME}", f"The UFO and UAP podcasts The Listening Post summarizes: {SHOW_LIST}.",
+page("shows/", f"Shows we cover | {NAME}", f"The UFO and UAP podcasts {NAME} summarizes: {SHOW_LIST}.",
      f'<section class="pg"><h1>Shows we cover</h1><p>The shows we summarize so far. More will be added as the site grows.</p><div class="list">{cards}</div></section>', "shows", P)
 P = "../../"
 for k, s in SH.items():
@@ -272,8 +272,8 @@ for k in GLIVE:
 
 # ---------- about, 404 ----------
 P = "../"
-page("about/", f"About | {NAME}", "Why The Listening Post exists and how its UFO podcast summaries are written.",
-     f'<section class="pg"><h1>About</h1><p>UFO podcasts run two to three hours and there are dozens of them. The Listening Post summarizes new episodes in plain language so you can see what was said, and decide what\'s worth a full listen.</p><p>Every summary reports what the guests and hosts claim, in their words, attributed to them. We don\'t vouch for the claims; we tell you who made them and where. Every summary links to the original episode.</p><p class="meta">{len(EP)} episodes from {len(SH)} shows so far, summarized from full transcripts. A weekly email is planned.</p></section>',
+page("about/", f"About | {NAME}", f"Why {NAME} exists and how its UFO podcast summaries are written.",
+     f'<section class="pg"><h1>About</h1><p>UFO podcasts run two to three hours and there are dozens of them. {NAME} summarizes new episodes in plain language so you can see what was said, and decide what\'s worth a full listen.</p><p>Every summary reports what the guests and hosts claim, in their words, attributed to them. We don\'t vouch for the claims; we tell you who made them and where. Every summary links to the original episode.</p><p class="meta">{len(EP)} episodes from {len(SH)} shows so far, summarized from full transcripts. A weekly email is planned.</p></section>',
      "about", P)
 # 404 is served at any depth, so it uses absolute links.
 P404 = SITE + "/"
