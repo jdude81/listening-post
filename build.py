@@ -195,7 +195,7 @@ def signup(P):
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
-    navs = [("", "Home", "home"), ("news/", "News", "news"), ("podcasts/", "Podcasts", "podcasts"), ("topics/", "Topics", "topics"), ("about/", "About", "about")]
+    navs = [("", "Home", "home"), ("news/", "News", "news"), ("podcasts/", "Podcasts", "podcasts"), ("topics/", "Trending", "topics"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
@@ -405,23 +405,13 @@ for t in HROWS:
     recent = " · ".join(x for x in (f'{rn} news' if rn else "", plural(rp, "episode") if rp else "") if x) or "–"
     hrows += f'<tr><td><a href="{t}/">{esc(TP[t]["n"])}</a></td>{cells}<td class="hr">{recent}</td></tr>'
 hkey = "".join(f'<span class="hc h{i}"></span>' for i in range(1, 5))
-heatmap = (f'<h2>What\'s trending</h2><p class="meta">Each square counts the news briefs and podcast episodes on a topic that week. Darker means more. '
+heatmap = (f'<p class="meta">Each square counts the news briefs and podcast episodes on a topic that week. Darker means more. '
            f'Hover over a square for the split; the last column shows the past two weeks.</p>'
            f'<div class="hkey">Fewer {hkey} More</div>'
            f'<div class="hm"><table><thead><tr><th>Topic</th>{hhead}<th class="hr">Past 2 weeks</th></tr></thead><tbody>{hrows}</tbody></table></div>')
 
-ks = sorted([t for t in LIVE if topic_eps(t)], key=lambda t: -len(topic_eps(t)))
-th = "".join(f'<th><span class="dot" style="width:10px;height:10px;background:{SH[k]["c"]};margin-right:6px"></span>{esc(SH[k]["n"])}</th>' for k in SH)
-rows = ""
-for t in ks:
-    cells = ""
-    for k in SH:
-        n = sum(1 for e in EP if e["sh"] == k and t in e["t"])
-        cells += f'<td>{f"""<span class="dot" title="{plural(n, "episode")}" style="width:{10+n*8}px;height:{10+n*8}px;background:{SH[k]["c"]}"></span>""" if n else ""}</td>'
-    rows += f'<tr><td><a href="{t}/">{esc(TP[t]["n"])}</a></td>{cells}</tr>'
 page("topics/", f"Trending UFO and UAP topics in the news and on podcasts | {NAME}", "What UFO and UAP subjects are trending week by week across the news and podcasts, from Congress to Skinwalker Ranch, with every story and episode on each one.",
-     f'<section class="pg"><h1>Topics</h1><p>Subjects that come up in the news and across podcasts. Click a topic to see every news brief and episode on it.</p>{heatmap}'
-     f'<h2>By podcast</h2><p class="meta">Bigger dots mean more episodes from that show.</p><div class="mx"><table><thead><tr><th>Topic</th>{th}</tr></thead><tbody>{rows}</tbody></table></div></section>',
+     f'<section class="pg"><h1>Trending</h1><p>What\'s coming up most in UFO and UAP news and on podcasts, week by week. Click a topic to see every news brief and episode on it.</p>{heatmap}</section>',
      "topics", P)
 P = "../../"
 for t in LIVE:
@@ -434,7 +424,7 @@ for t in LIVE:
     news_html = (f'<h2>In the news</h2><div class="nlist">{"".join(news_item(n, P) for n in nl)}</div>' if nl else "")
     eps_html = (f'<h2>On podcasts</h2>{grid(l, P)}' if l and nl else grid(l, P) if l else "")
     page(f"topics/{t}/", f"{v['n']}: UFO news and podcasts | {NAME}", short(f"{v['d']} News briefs and summaries of every podcast episode on it."),
-         f'<section class="pg"><div class="crumb"><a href="{P}topics/">Topics</a></div><div class="kick">Topic</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{meta}</div>{news_html}{eps_html}</section>',
+         f'<section class="pg"><div class="crumb"><a href="{P}topics/">Trending</a></div><div class="kick">Topic</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{meta}</div>{news_html}{eps_html}</section>',
          "topics", P)
 
 # ---------- guests ----------
