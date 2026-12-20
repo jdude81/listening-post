@@ -1,10 +1,12 @@
 name: Newsletter
 
 # Daily news email after the morning news briefs land; weekly podcast email on Sundays.
-# newsletter/config.json decides whether emails are drafted in Buttondown or sent.
+# newsletter/config.json decides whether emails are drafted in Buttondown or sent, and whether
+# the daily email waits for the morning check (newsletter/review.json).
 on:
   schedule:
     - cron: "20 12 * * *"   # daily, about 7:20 a.m. Eastern
+    - cron: "50 13 * * *"   # daily retry, about 8:50 a.m. Eastern, for briefs the morning check passed late
     - cron: "0 14 * * 0"    # Sundays, about 9 a.m. Eastern
   workflow_dispatch:
     inputs:

@@ -1,5 +1,6 @@
 {
  "mode": "send",
  "daily_tag": "",
- "weekly_tag": ""
+ "weekly_tag": "",
+ "require_review": true
 }
