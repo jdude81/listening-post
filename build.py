@@ -2,14 +2,24 @@
 """Build UAPdate as static pages from data/episodes.json and data/topics.json.
 
 Run from the repo root after changing either data file:  python3 build.py
-Writes index.html, episodes/<slug>/, shows/, topics/, about/, 404.html and sitemap.xml.
+Writes index.html, episodes/<slug>/, news/<id>/, shows/, topics/, about/, 404.html, sitemap.xml,
+feed.xml, robots.txt, llms.txt and (when site.json names a domain) CNAME.
 Standard library only.
 """
 import json, os, shutil, datetime
 from html import escape as _esc
 from urllib.parse import quote
 
-SITE = "https://jdude81.github.io/listening-post"  # change if the site moves to its own domain
+# site.json holds the settings that change when the site moves or gets analytics:
+#   domain: "uapdate.com" once the domain points at GitHub Pages (empty = the github.io address);
+#   goatcounter: the GoatCounter site code (e.g. "uapdate"), empty = no analytics tag;
+#   google_site_verification: the content of Search Console's HTML-tag verification, empty = none.
+CFG = json.load(open("site.json", encoding="utf-8"))
+SITE = f"https://{CFG['domain']}" if CFG.get("domain") else CFG["github_pages"]
+GC = CFG.get("goatcounter", "")
+GSV = CFG.get("google_site_verification", "")
+BD_USER = "uapdate"  # Buttondown username for the email signup form; empty hides the form
+BD_TAGS = False  # True shows Daily/Weekly checkboxes (Buttondown tags need a paid plan; set the tags in newsletter/config.json too)
 NAME = "UAPdate"
 TAGLINE = "UFO and UAP news and podcasts, made simple"
 NOTE = (f"{NAME} is independent. News briefs and summaries are our own and do not imply sponsorship or "
@@ -98,6 +108,7 @@ KD = {"congress": "Congress", "records": "Records", "sightings": "Sightings", "c
 _ids = set()
 for n in NW:
     assert n.get("id") and n["id"] not in _ids, f"missing or duplicate news id {n.get('id')!r}"
+    assert all(c.islower() or c.isdigit() or c == "-" for c in n["id"]), f"news id must be lowercase letters, digits and hyphens: {n['id']!r}"
     _ids.add(n["id"])
     datetime.date.fromisoformat(n["d"])
     assert n.get("h") and n.get("x"), f"news {n['id']} needs a headline and summary"
@@ -108,7 +119,7 @@ for n in NW:
 NW.sort(key=lambda n: n["d"], reverse=True)
 def news_on(th): return [n for n in NW if th in n.get("th", [])]
 def topic_news(k): return [n for n in NW if k in n.get("t", [])]
-def news_item(n, P, eps=True):
+def news_item(n, P, eps=True, solo=False):
     srcs = " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in n["src"])
     rel = ""
     if eps:
@@ -120,7 +131,7 @@ def news_item(n, P, eps=True):
             rel = ('<div class="nrel">Discussed on: ' + ", ".join(
                 f'<a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}, {fd(e["d"])}</a>' for e in seen) + "</div>")
     return (f'<article class="ni" id="{esc(n["id"])}"><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div>'
-            f'<h3>{esc(n["h"])}</h3><p>{esc(n["x"])}</p><div class="nsrc">Source: {srcs}</div>{rel}</article>')
+            + (f'<h1>{esc(n["h"])}</h1>' if solo else f'<h3><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></h3>') + f'<p>{esc(n["x"])}</p><div class="nsrc">Source: {srcs}</div>{rel}</article>')
 
 TLIVE = sorted((k for k in TH if mentions(k)), key=lambda k: (th_last(k), len(mentions(k))), reverse=True)
 def th_card(k, P):
@@ -168,6 +179,19 @@ def card(e, P, data=False):
 
 def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst) + "</div>"
 
+def signup(P):
+    if not BD_USER: return ""
+    return (f'<section class="sub w" aria-labelledby="sub-h"><div><h2 id="sub-h">Get UAPdate by email</h2>'
+            f'<p>The day\'s UFO and UAP news each morning, and a roundup of new podcast episodes every Sunday. Free, and you can unsubscribe anytime.</p></div>'
+            f'<form action="https://buttondown.com/api/emails/embed-subscribe/{esc(BD_USER)}" method="post" target="_blank">'
+            f'<div class="subrow"><label class="vh" for="sub-e">Email address</label>'
+            f'<input id="sub-e" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>'
+            f'<button type="submit">Subscribe</button></div>'
+            + (f'<fieldset><legend class="vh">Which emails</legend>'
+            f'<label><input type="checkbox" name="tag" value="daily" checked> Daily news</label>'
+            f'<label><input type="checkbox" name="tag" value="weekly" checked> Weekly podcasts</label></fieldset>' if BD_TAGS else "") +
+            f'<input type="hidden" name="embed" value="1"></form></section>')
+
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
@@ -177,6 +201,9 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
     ld = ""
     if jsonld:
         ld = '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+    gsv = f'<meta name="google-site-verification" content="{esc(GSV)}">\n' if GSV else ""
+    gc = (f'<script data-goatcounter="https://{esc(GC)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
+          if GC and not path.startswith("404") else "")
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -190,7 +217,8 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(canon)}">
-{og}{ld}<link rel="preconnect" href="https://fonts.googleapis.com">
+{og}{ld}{gsv}<link rel="alternate" type="application/rss+xml" title="{NAME}" href="{SITE}/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{P}assets/site.css?v={CSSV}">
 </head>
@@ -202,8 +230,8 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
 <main id="app" class="w">
 {body}
 </main>
-<footer class="foot"><div class="w">{esc(NOTE)}</div></footer>
-{extra}</body>
+{signup(P)}<footer class="foot"><div class="w">{esc(NOTE)}</div></footer>
+{extra}{gc}</body>
 </html>
 """
     out = path if path.endswith(".html") else os.path.join(path, "index.html")
@@ -218,7 +246,7 @@ for d in ("episodes", "shows", "topics", "guests", "threads", "news", "podcasts"
 L = EP[0]; P = ""
 hours = round(sum(e["m"] for e in EP) / 60)
 def hl_news(n, P):
-    return f'<li><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/#{esc(n["id"])}">{esc(n["h"])}</a></li>'
+    return f'<li><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></li>'
 def hl_ep(e, P):
     return f'<li><div class="nk" style="color:{SH[e["sh"]]["c"]}">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div><a href="{P}episodes/{e["s"]}/">{esc(e["h"])}</a></li>'
 # stories that are both in the news and on the podcasts
@@ -228,13 +256,13 @@ def xo_card(k, P):
     ns = news_on(k)[:2]; eps = []
     for e, _ in mentions(k):
         if e not in eps: eps.append(e)
-    nl = "".join(f'<li><a href="{P}news/#{esc(n["id"])}">{esc(n["h"])}</a> <span class="meta">{fd(n["d"])}</span></li>' for n in ns)
+    nl = "".join(f'<li><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a> <span class="meta">{fd(n["d"])}</span></li>' for n in ns)
     el = "".join(f'<li><span class="sd" style="background:{SH[e["sh"]]["c"]}"></span><a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}</a> <span class="meta">{fd(e["d"])}</span></li>' for e in eps)
     return (f'<article class="xo"><h3>{esc(TH[k]["n"])}</h3><p>{esc(TH[k]["d"])}</p><div class="xog">'
             f'<div><div class="xl">In the news</div><ul>{nl}</ul></div><div><div class="xl">On the podcasts</div><ul>{el}</ul></div></div></article>')
 TN = NW[0] if NW else None
 news_col = (f'<div class="col"><div class="colh"><h2>The news</h2><a href="news/">All news</a></div>'
-            f'<article class="ni nbig"><div class="nk">{KD[TN["k"]]} · {fd(TN["d"])}</div><h3><a href="news/#{esc(TN["id"])}">{esc(TN["h"])}</a></h3><p>{esc(TN["x"])}</p>'
+            f'<article class="ni nbig"><div class="nk">{KD[TN["k"]]} · {fd(TN["d"])}</div><h3><a href="news/{TN["id"]}/">{esc(TN["h"])}</a></h3><p>{esc(TN["x"])}</p>'
             f'<div class="nsrc">Source: ' + " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in TN["src"]) + '</div></article>'
             f'<ul class="hl">{"".join(hl_news(n, P) for n in NW[1:5])}</ul></div>') if TN else ""
 pod_col = (f'<div class="col"><div class="colh"><h2>The podcasts</h2><a href="podcasts/">All episodes</a></div>'
@@ -299,7 +327,7 @@ for e in EP:
             ol = "".join(f'<li><span class="sd" style="background:{SH[x["sh"]]["c"]}"></span><a href="{P}episodes/{x["s"]}/">{esc(SH[x["sh"]]["n"])}, {fd(x["d"])}</a>: {esc(oc["x"])}</li>' for x, oc in other)
             items += (f'<div class="cn"><div class="cnh"><b>{esc(TH[c["th"]]["n"])}</b>{ev_badge(c["ev"])}</div>'
                       f'<p>{esc(c["x"])}</p>' + (f'<div class="also">Also discussed:</div><ul>{ol}</ul>' if ol else '<div class="also">Not yet discussed on other shows.</div>')
-                      + (f'<div class="also">In the news:</div><ul>' + "".join(f'<li><a href="{P}news/#{esc(n["id"])}">{esc(n["h"])}</a> <span class="meta">{fd(n["d"])}</span></li>' for n in news_on(c["th"])) + '</ul>' if news_on(c["th"]) else '') + '</div>')
+                      + (f'<div class="also">In the news:</div><ul>' + "".join(f'<li><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a> <span class="meta">{fd(n["d"])}</span></li>' for n in news_on(c["th"])) + '</ul>' if news_on(c["th"]) else '') + '</div>')
         conn = f'<section class="conns"><h2>Connections</h2><p class="meta">Storylines in this episode, and where else they have come up.</p>{items}</section>'
     gboxes = ""
     for k in e["gs"]:
@@ -438,6 +466,24 @@ page("news/", f"UFO and UAP news, made simple | {NAME}",
      f'<section class="pg"><h1>UAP news</h1><p>The real developments, in plain language, with a link to every source. Claims are reported as claims: who said it, and what has and hasn\'t been verified.</p>{nbody or "<p>No news yet.</p>"}</section>',
      "news", P)
 
+# one page per brief, so search engines and AI assistants can find each story
+P = "../../"
+def news_ld(n):
+    return {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["h"], "description": n["x"],
+            "datePublished": n["d"], "dateModified": n["d"], "url": f"{SITE}/news/{n['id']}/",
+            "mainEntityOfPage": f"{SITE}/news/{n['id']}/", "articleSection": KD[n["k"]],
+            "author": {"@type": "Organization", "name": NAME, "url": SITE + "/"},
+            "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"},
+            "isBasedOn": [x["u"] for x in n["src"]], "isAccessibleForFree": True}
+for i, n in enumerate(NW):
+    more = [m for m in NW if m is not n and set(m.get("th", [])) & set(n.get("th", []))][:4] or [m for m in NW if m is not n][:4]
+    ml = "".join(f'<li><a href="{P}news/{m["id"]}/">{esc(m["h"])}</a> <span class="meta">{fd(m["d"])}</span></li>' for m in more)
+    ths = "".join(f'<li>{esc(TH[t]["n"])}</li>' for t in n.get("th", []))
+    body = (f'<section class="pg"><p class="meta"><a href="{P}news/">UAP news</a></p>{news_item(n, P, solo=True)}'
+            + (f'<h2>Part of these running stories</h2><ul>{ths}</ul>' if ths else "")
+            + (f'<h2>More news</h2><ul>{ml}</ul>' if ml else "") + '</section>')
+    page(f"news/{n['id']}/", f"{n['h']} | {NAME}", short(n["x"]), body, "news", P, og_type="article", jsonld=news_ld(n))
+
 # ---------- about, 404 ----------
 P = "../"
 page("about/", f"About | {NAME}", f"Why {NAME} exists and how its UFO and UAP news briefs and podcast summaries are written.",
@@ -458,9 +504,36 @@ urls += [(f"episodes/{e['s']}/", e["d"]) for e in EP]
 urls += [(f"shows/{k}/", max([e["d"] for e in EP if e["sh"] == k], default=latest)) for k in SH]
 urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)] + [n["d"] for n in topic_news(t)])) for t in LIVE]
 urls += [("news/", NW[0]["d"])] if NW else []
+urls += [(f"news/{n['id']}/", n["d"]) for n in NW]
 urls += [(f"guests/{k}/", max(e["d"] for e in guest_eps(k))) for k in GLIVE]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 sm += "".join(f"  <url><loc>{esc(SITE + '/' + u)}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
 sm += "</urlset>\n"
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
-print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, news page with {len(NW)} items, sitemap with {len(urls)} URLs.")
+
+# ---------- feed, robots, llms.txt, CNAME ----------
+def rfc822(d): return datetime.datetime.combine(datetime.date.fromisoformat(d), datetime.time(12)).strftime("%a, %d %b %Y %H:%M:%S +0000")
+items = [(n["d"], n["h"], f"{SITE}/news/{n['id']}/", n["x"]) for n in NW]
+items += [(e["d"], f"{e['h']} ({SH[e['sh']]['n']})", f"{SITE}/episodes/{e['s']}/", e["dk"]) for e in EP]
+items.sort(key=lambda x: x[0], reverse=True)
+rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
+       f'<title>{NAME}</title><link>{SITE}/</link><description>{esc(TAGLINE)}</description><language>en-us</language>\n'
+       f'<atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/>\n'
+       + "".join(f'<item><title>{esc(h)}</title><link>{u}</link><guid>{u}</guid><pubDate>{rfc822(d)}</pubDate><description>{esc(x)}</description></item>\n'
+                 for d, h, u, x in items[:40]) + "</channel></rss>\n")
+open("feed.xml", "w", encoding="utf-8").write(rss)
+open("robots.txt", "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+llms = [f"# {NAME}", "", f"> {TAGLINE}. Daily plain-language briefs on real UFO and UAP developments (Congress, government records, "
+        f"credible sightings, on-the-record claims) and summaries of long-form UAP podcast episodes from {SHOW_LIST}.", "",
+        "Editorial rules: briefs and summaries are written in our own words; claims are attributed to whoever made them and labeled "
+        "as unverified unless an official record confirms them; every brief links to its sources; no full transcripts are published.", "",
+        "## Sections", f"- [UAP news]({SITE}/news/): every brief, newest first", f"- [Podcast episodes]({SITE}/podcasts/): every summarized episode",
+        f"- [Topics]({SITE}/topics/)", f"- [About]({SITE}/about/)", f"- [RSS feed]({SITE}/feed.xml)", "", "## Latest news"]
+llms += [f"- [{n['h']}]({SITE}/news/{n['id']}/) ({n['d']}): {short(n['x'], 200)}" for n in NW[:30]]
+llms += ["", "## Latest podcast episodes"]
+llms += [f"- [{e['h']}]({SITE}/episodes/{e['s']}/) ({SH[e['sh']]['n']}, {e['d']}): {e['dk']}" for e in EP[:30]]
+open("llms.txt", "w", encoding="utf-8").write("\n".join(llms) + "\n")
+if CFG.get("domain"): open("CNAME", "w", encoding="utf-8").write(CFG["domain"] + "\n")
+elif os.path.exists("CNAME"): os.remove("CNAME")
+
+print(f"Built {len(EP)} episode pages, {len(SH)} show pages, {len(LIVE)} topic pages, {len(GLIVE)} guest pages, {len(NW)} news pages, sitemap with {len(urls)} URLs.")
