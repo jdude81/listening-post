@@ -169,7 +169,7 @@ def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst)
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
-    navs = [("", "Home", "home"), ("news/", "News", "news"), ("podcasts/", "Podcasts", "podcasts"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
+    navs = [("", "Home", "home"), ("news/", "News", "news"), ("podcasts/", "Podcasts", "podcasts"), ("topics/", "Topics", "topics"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
@@ -330,13 +330,13 @@ for e in EP:
 P = "../"
 cards = "".join(f'<a class="card" href="{k}/" style="padding:18px;gap:6px"><h3>{esc(s["n"])}</h3><div class="meta">{esc(s["h"])}</div><p>{esc(s["d"])}</p><div class="n">{plural(sum(e["sh"] == k for e in EP), "episode")}</div></a>' for k, s in SH.items())
 page("shows/", f"Shows we cover | {NAME}", f"The UFO and UAP podcasts {NAME} summarizes: {SHOW_LIST}.",
-     f'<section class="pg"><h1>Shows we cover</h1><p>The shows we summarize so far. More will be added as the site grows.</p><div class="list">{cards}</div></section>', "shows", P)
+     f'<section class="pg"><h1>Shows we cover</h1><p>The shows we summarize so far. More will be added as the site grows.</p><div class="list">{cards}</div></section>', "podcasts", P)
 P = "../../"
 for k, s in SH.items():
     l = [e for e in EP if e["sh"] == k]
     page(f"shows/{k}/", f"{s['n']} podcast episode summaries | {NAME}", short(f"Plain-language summaries of {s['n']} episodes, hosted by {s['h']}. {s['d']}"),
          f'<section class="pg"><div class="crumb"><a href="{P}shows/">Shows</a></div><h1>{esc(s["n"])}</h1><p><span class="meta">Hosted by {esc(s["h"])}</span><br>{esc(s["d"])}</p><div class="meta">{plural(len(l), "episode")} summarized</div>{grid(l, P) if l else "<p class=empty>No episodes summarized yet.</p>"}</section>',
-         "shows", P)
+         "podcasts", P)
 
 # ---------- topics ----------
 P = "../"
@@ -368,7 +368,7 @@ P = "../"
 gcards = "".join(f'<a class="card" href="{k}/" style="padding:18px;gap:6px"><h3>{esc(GU[k]["n"])}</h3><p>{esc(GU[k]["d"])}</p><div class="n">{plural(len(guest_eps(k)), "episode")} · {esc(", ".join(dict.fromkeys(SH[e["sh"]]["n"] for e in guest_eps(k))))}</div></a>' for k in GLIVE)
 page("guests/", f"Guests on UFO podcasts | {NAME}", "Everyone who has appeared on the UFO and UAP podcasts we cover, with a summary of each of their episodes.",
      f'<section class="pg"><h1>Guests</h1><p>Everyone we\'ve summarized so far, with every episode they\'ve appeared on across the shows we cover. Most-heard guests first.</p><div class="list">{gcards}</div></section>',
-     "guests", P)
+     "podcasts", P)
 P = "../../"
 for k in GLIVE:
     v = GU[k]; l = guest_eps(k); shs = list(dict.fromkeys(SH[e["sh"]]["n"] for e in l))
@@ -377,7 +377,7 @@ for k in GLIVE:
     page(f"guests/{k}/", f"{v['n']} on UFO podcasts: episode summaries | {NAME}",
          short(f"{v['d']} Summaries of {plural(len(l), 'podcast episode')} featuring {v['n']}, including {', '.join(shs)}."),
          f'<section class="pg"><div class="crumb"><a href="{P}guests/">Guests</a></div><div class="kick">Guest</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">Appeared in {plural(len(l), "episode")} on {esc(", ".join(shs))}</div>{grid(l, P)}</section>',
-         "guests", P, jsonld=ld)
+         "podcasts", P, jsonld=ld)
 
 # ---------- news page ----------
 P = "../"
