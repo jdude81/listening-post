@@ -1,0 +1,23 @@
+name: Buttondown check (temporary)
+on:
+  push:
+    branches: [claude/project-thread-4qdloo]
+    paths: [.github/workflows/bd-check.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look up newsletter username
+        env:
+          KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "secret: missing" > newsletter/bd-check.txt; else
+            code=$(curl -s -o nl.json -w '%{http_code}' -H "Authorization: Token $KEY" -H "X-API-Version: 2026-04-01" https://api.buttondown.com/v1/newsletters)
+            echo "secret: present, http $code" > newsletter/bd-check.txt
+            python3 -c "import json;d=json.load(open('nl.json'));[print('username:',n.get('username'),'| name:',n.get('name')) for n in d.get('results',[])]" >> newsletter/bd-check.txt || head -c 300 nl.json >> newsletter/bd-check.txt
+          fi
+          git config user.name "uapdate-bot"; git config user.email "actions@users.noreply.github.com"
+          git add newsletter/bd-check.txt; git commit -m "Buttondown check result"; git push
