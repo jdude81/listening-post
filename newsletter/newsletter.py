@@ -7,7 +7,9 @@
 
 Run from the repo root. Needs BUTTONDOWN_API_KEY in the environment (except --preview).
 newsletter/config.json sets the mode: "draft" puts each email in Buttondown's drafts and
-sends nothing; "send" sends it to subscribers. newsletter/state.json remembers what has
+sends nothing; "send" sends it to subscribers. With "require_review": true the daily email
+includes only briefs listed under "ok" in newsletter/review.json, which the morning check
+scheduled task writes after checking each brief against NEWS_GUIDE.md. newsletter/state.json remembers what has
 already gone out, so nothing is sent twice. Standard library only.
 """
 import json, os, sys, datetime, urllib.request, urllib.error
@@ -17,7 +19,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG_PATH = os.path.join(ROOT, "newsletter", "config.json")
 STATE_PATH = os.path.join(ROOT, "newsletter", "state.json")
 API = "https://api.buttondown.com/v1"
-SITE = "https://jdude81.github.io/listening-post"
+REVIEW_PATH = os.path.join(ROOT, "newsletter", "review.json")
+_SITE_CFG = json.load(open(os.path.join(ROOT, "site.json"), encoding="utf-8"))
+SITE = f"https://{_SITE_CFG['domain']}" if _SITE_CFG.get("domain") else _SITE_CFG["github_pages"]
 SHOWS = {"area52": "Area52", "aa": "American Alchemy", "ted": "Third Eye Drops", "weap": "Weaponized", "rc": "Reality Check"}
 FOOTER = ("UAPdate is independent. Briefs and summaries are our own words and do not imply sponsorship or "
           "endorsement by any show. Claims are the speakers' own and are unverified unless we say otherwise; "
@@ -37,10 +41,16 @@ def mins(m): return f"{m // 60}h {m % 60}m" if m >= 60 else f"{m}m"
 
 # ---------- building the emails ----------
 
-def daily_email(news, sent, today):
-    """News briefs not yet emailed, from the last 3 days (so a first run doesn't dump the archive)."""
+def daily_email(news, sent, today, approved=None):
+    """News briefs not yet emailed, from the last 3 days (so a first run doesn't dump the archive).
+    With `approved` (a set of ids), only briefs the morning check passed go out."""
     since = (today - datetime.timedelta(days=3)).isoformat()
     items = sorted((n for n in news if n["id"] not in sent and n["d"] >= since), key=lambda n: n["d"], reverse=True)
+    if approved is not None:
+        waiting = [n["id"] for n in items if n["id"] not in approved]
+        if waiting:
+            print(f"Not yet passed by the morning check, held back: {', '.join(waiting)}")
+        items = [n for n in items if n["id"] in approved]
     if not items:
         return None, []
     lines = [f"Today's UFO and UAP news in plain language: {len(items)} {'story' if len(items) == 1 else 'stories'}, "
@@ -48,7 +58,7 @@ def daily_email(news, sent, today):
     for n in items:
         srcs = " · ".join(f"[{s['n']}]({s['u']})" for s in n["src"])
         lines += [f"## {n['h']}", "", f"*{fd(n['d'])}*", "", n["x"], "",
-                  f"Source: {srcs} · [On UAPdate]({SITE}/news/#{quote(n['id'])})", ""]
+                  f"Source: {srcs} · [On UAPdate]({SITE}/news/{quote(n['id'])}/)", ""]
     lines += ["---", "", f"[All news on UAPdate]({SITE}/news/)", "", f"*{FOOTER}*"]
     head = items[0]["h"]
     subject = f"UAPdate: {head}" if len(items) == 1 else f"UAPdate: {head}, and {len(items) - 1} more"
@@ -110,7 +120,10 @@ def main():
     state = load(STATE_PATH, {"daily": [], "weekly": []})
     today = datetime.datetime.now(datetime.timezone.utc).date()
     if kind == "daily":
-        email, ids = daily_email(load(os.path.join(ROOT, "data/news.json"), []), set(state["daily"]), today)
+        approved = None
+        if cfg.get("require_review"):  # the morning check lists the briefs it passed in newsletter/review.json
+            approved = set(load(REVIEW_PATH, {}).get("ok", []))
+        email, ids = daily_email(load(os.path.join(ROOT, "data/news.json"), []), set(state["daily"]), today, approved)
     else:
         email, ids = weekly_email(load(os.path.join(ROOT, "data/episodes.json"), []), set(state["weekly"]), today)
     if not email:

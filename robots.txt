@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jdude81.github.io/listening-post/sitemap.xml
