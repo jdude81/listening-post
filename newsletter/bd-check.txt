@@ -1,2 +1,2 @@
-Buttondown POST /tags failed: 422 {"code":"invalid_input","detail":[{"type":"missing","loc":["body","payload","color"],"msg":"Field required"}]}
-Buttondown POST /tags failed: 422 {"code":"invalid_input","detail":[{"type":"missing","loc":["body","payload","color"],"msg":"Field required"}]}
+Buttondown POST /tags failed: 403 {"code":"feature_disabled","detail":"Tags require a Basic plan or higher - please upgrade your account.","metadata":{}}
+Buttondown POST /tags failed: 403 {"code":"feature_disabled","detail":"Tags require a Basic plan or higher - please upgrade your account.","metadata":{}}
