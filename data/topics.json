@@ -50,5 +50,17 @@
  "hollywood": {
   "n": "Hollywood and the phenomenon",
   "d": "How films and TV shows have shaped public views of UFOs, and claims that officials tried to influence them."
+ },
+ "nukes": {
+  "n": "UFOs and nuclear weapons",
+  "d": "Claims that UFOs have shown sustained interest in nuclear weapons sites, from 1940s atomic plants to missile bases."
+ },
+ "jfk": {
+  "n": "JFK and UFOs",
+  "d": "Claims linking President Kennedy, his assassination and its long-withheld records to the UFO question."
+ },
+ "biologics": {
+  "n": "Alleged non-human biological materials",
+  "d": "Whistleblower claims about unusual biological samples said to be studied in secret government and corporate labs."
  }
 }
