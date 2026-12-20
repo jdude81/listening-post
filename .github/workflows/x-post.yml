@@ -1,0 +1,44 @@
+name: Post to X
+
+# Posts news briefs the morning check passed (newsletter/review.json "ok") to X.
+# social/config.json decides dry_run (drafts to social/drafts.json, nothing posted) or live,
+# and caps posts per day. social/state.json keeps a brief from being posted twice.
+on:
+  schedule:
+    - cron: "5 14 * * *"    # daily, about 9:05 a.m. Eastern, after the morning check
+    - cron: "5 18 * * *"    # daily, about 1:05 p.m. Eastern, for briefs passed late or held by the cap
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Post or draft
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+        run: python social/x_post.py
+      - name: Remember what went out
+        if: always()
+        run: |
+          git config user.name "uapdate-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add social/state.json social/drafts.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "X posts: $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
