@@ -62,5 +62,17 @@
  "biologics": {
   "n": "Alleged non-human biological materials",
   "d": "Whistleblower claims about unusual biological samples said to be studied in secret government and corporate labs."
+ },
+ "pilots": {
+  "n": "Pilot and military sightings",
+  "d": "Reports from airline pilots, military crews and other trained observers, with a date and a place."
+ },
+ "records": {
+  "n": "Government UFO files",
+  "d": "Official UFO and UAP records as governments release, review or withhold them."
+ },
+ "abroad": {
+  "n": "Other governments",
+  "d": "What countries other than the U.S. are studying, releasing or saying about UAP."
  }
 }

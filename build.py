@@ -115,8 +115,10 @@ for n in NW:
     assert n.get("k") in KD, f"unknown news kind {n.get('k')!r} in {n['id']}"
     assert n.get("src") and all(x.get("n") and x.get("u", "").startswith("https://") for x in n["src"]), f"news {n['id']} needs https sources"
     for t in n.get("th", []): assert t in TH, f"unknown thread {t!r} in news {n['id']}"
+    for t in n.get("t", []): assert t in TP, f"unknown topic {t!r} in news {n['id']}"
 NW.sort(key=lambda n: n["d"], reverse=True)
 def news_on(th): return [n for n in NW if th in n.get("th", [])]
+def topic_news(k): return [n for n in NW if k in n.get("t", [])]
 def news_item(n, P, eps=True, solo=False):
     srcs = " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in n["src"])
     rel = ""
@@ -368,9 +370,47 @@ for k, s in SH.items():
 
 # ---------- topics ----------
 P = "../"
-# Topics with no episodes yet get no page (an empty page is thin content for search engines).
-LIVE = [t for t in TP if topic_eps(t)]
-ks = sorted(LIVE, key=lambda t: -len(topic_eps(t)))
+# Topics with no episodes or news yet get no page (an empty page is thin content for search engines).
+LIVE = [t for t in TP if topic_eps(t) or topic_news(t)]
+
+# Weekly heat strip: news briefs plus podcast episodes per topic, by week (weeks start on Sunday).
+HW = 8
+def wk(d): x = datetime.date.fromisoformat(d); return x - datetime.timedelta(days=(x.weekday() + 1) % 7)
+_last = wk(max([e["d"] for e in EP] + [n["d"] for n in NW]))
+WEEKS = [_last - datetime.timedelta(weeks=i) for i in range(HW - 1, -1, -1)]
+def heat(t):
+    """{week start: [news, episodes]} for a topic."""
+    h = {w: [0, 0] for w in WEEKS}
+    for n in topic_news(t):
+        if wk(n["d"]) in h: h[wk(n["d"])][0] += 1
+    for e in topic_eps(t):
+        if wk(e["d"]) in h: h[wk(e["d"])][1] += 1
+    return h
+HT = {t: heat(t) for t in LIVE}
+def _recent(t): return [sum(HT[t][w][i] for w in WEEKS[-2:]) for i in (0, 1)]
+HROWS = sorted((t for t in LIVE if any(sum(v) for v in HT[t].values())),
+               key=lambda t: (-sum(_recent(t)), -sum(sum(v) for v in HT[t].values()), TP[t]["n"]))
+def _lvl(n): return 0 if not n else 1 if n == 1 else 2 if n == 2 else 3 if n <= 4 else 4
+def _wl(w): return f"{w:%b} {w.day}"
+def _old(i): return ' class="old"' if i < HW - 3 else ""  # older weeks, hidden on phones
+hhead = "".join(f'<th{_old(i)}>{_wl(w)}</th>' for i, w in enumerate(WEEKS))
+hrows = ""
+for t in HROWS:
+    cells = ""
+    for i, w in enumerate(WEEKS):
+        nn, pp = HT[t][w]; tot = nn + pp
+        tip = f'Week of {_wl(w)}: {plural(nn, "news brief")}, {plural(pp, "podcast episode")}'
+        cells += f'<td class="hc h{_lvl(tot)}{" old" if _old(i) else ""}" title="{tip}" aria-label="{tip}">{tot or ""}</td>'
+    rn, rp = _recent(t)
+    recent = " · ".join(x for x in (f'{rn} news' if rn else "", plural(rp, "episode") if rp else "") if x) or "–"
+    hrows += f'<tr><td><a href="{t}/">{esc(TP[t]["n"])}</a></td>{cells}<td class="hr">{recent}</td></tr>'
+hkey = "".join(f'<span class="hc h{i}"></span>' for i in range(1, 5))
+heatmap = (f'<h2>What\'s trending</h2><p class="meta">Each square counts the news briefs and podcast episodes on a topic that week. Darker means more. '
+           f'Hover over a square for the split; the last column shows the past two weeks.</p>'
+           f'<div class="hkey">Fewer {hkey} More</div>'
+           f'<div class="hm"><table><thead><tr><th>Topic</th>{hhead}<th class="hr">Past 2 weeks</th></tr></thead><tbody>{hrows}</tbody></table></div>')
+
+ks = sorted([t for t in LIVE if topic_eps(t)], key=lambda t: -len(topic_eps(t)))
 th = "".join(f'<th><span class="dot" style="width:10px;height:10px;background:{SH[k]["c"]};margin-right:6px"></span>{esc(SH[k]["n"])}</th>' for k in SH)
 rows = ""
 for t in ks:
@@ -379,15 +419,22 @@ for t in ks:
         n = sum(1 for e in EP if e["sh"] == k and t in e["t"])
         cells += f'<td>{f"""<span class="dot" title="{plural(n, "episode")}" style="width:{10+n*8}px;height:{10+n*8}px;background:{SH[k]["c"]}"></span>""" if n else ""}</td>'
     rows += f'<tr><td><a href="{t}/">{esc(TP[t]["n"])}</a></td>{cells}</tr>'
-page("topics/", f"Topics across UFO podcasts | {NAME}", "Subjects that come up across UFO and UAP podcasts, from Skinwalker Ranch to Congress, with every episode that discusses each one.",
-     f'<section class="pg"><h1>Topics</h1><p>Subjects that come up across shows. Bigger dots mean more episodes; click a topic to see every episode that discusses it.</p><div class="mx"><table><thead><tr><th>Topic</th>{th}</tr></thead><tbody>{rows}</tbody></table></div></section>',
+page("topics/", f"Trending UFO and UAP topics in the news and on podcasts | {NAME}", "What UFO and UAP subjects are trending week by week across the news and podcasts, from Congress to Skinwalker Ranch, with every story and episode on each one.",
+     f'<section class="pg"><h1>Topics</h1><p>Subjects that come up in the news and across podcasts. Click a topic to see every news brief and episode on it.</p>{heatmap}'
+     f'<h2>By podcast</h2><p class="meta">Bigger dots mean more episodes from that show.</p><div class="mx"><table><thead><tr><th>Topic</th>{th}</tr></thead><tbody>{rows}</tbody></table></div></section>',
      "topics", P)
 P = "../../"
 for t in LIVE:
-    v = TP[t]; l = topic_eps(t); shs = list(dict.fromkeys(SH[e["sh"]]["n"] for e in l))
-    meta = f'Discussed in {plural(len(l), "episode")} across {plural(len(shs), "show")}: {esc(", ".join(shs))}' if l else "No episodes yet."
-    page(f"topics/{t}/", f"{v['n']} in UFO podcasts | {NAME}", short(f"{v['d']} Summaries of every podcast episode that discusses it."),
-         f'<section class="pg"><div class="crumb"><a href="{P}topics/">Topics</a></div><div class="kick">Topic</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{meta}</div>{grid(l, P)}</section>',
+    v = TP[t]; l = topic_eps(t); nl = topic_news(t); shs = list(dict.fromkeys(SH[e["sh"]]["n"] for e in l))
+    bits = []
+    if nl: bits.append(f'In {plural(len(nl), "news brief")}')
+    if l: bits.append(f'discussed in {plural(len(l), "episode")} across {plural(len(shs), "show")}: {esc(", ".join(shs))}')
+    meta = "; ".join(bits)
+    meta = meta[:1].upper() + meta[1:]
+    news_html = (f'<h2>In the news</h2><div class="nlist">{"".join(news_item(n, P) for n in nl)}</div>' if nl else "")
+    eps_html = (f'<h2>On podcasts</h2>{grid(l, P)}' if l and nl else grid(l, P) if l else "")
+    page(f"topics/{t}/", f"{v['n']}: UFO news and podcasts | {NAME}", short(f"{v['d']} News briefs and summaries of every podcast episode on it."),
+         f'<section class="pg"><div class="crumb"><a href="{P}topics/">Topics</a></div><div class="kick">Topic</div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{meta}</div>{news_html}{eps_html}</section>',
          "topics", P)
 
 # ---------- guests ----------
@@ -455,7 +502,7 @@ latest = EP[0]["d"]
 urls = [("", latest), ("podcasts/", latest), ("shows/", latest), ("topics/", latest), ("guests/", latest), ("about/", latest)]
 urls += [(f"episodes/{e['s']}/", e["d"]) for e in EP]
 urls += [(f"shows/{k}/", max([e["d"] for e in EP if e["sh"] == k], default=latest)) for k in SH]
-urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)], default=latest)) for t in LIVE]
+urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)] + [n["d"] for n in topic_news(t)])) for t in LIVE]
 urls += [("news/", NW[0]["d"])] if NW else []
 urls += [(f"news/{n['id']}/", n["d"]) for n in NW]
 urls += [(f"guests/{k}/", max(e["d"] for e in guest_eps(k))) for k in GLIVE]
