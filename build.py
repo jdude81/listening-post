@@ -11,8 +11,8 @@ from urllib.parse import quote
 
 SITE = "https://jdude81.github.io/listening-post"  # change if the site moves to its own domain
 NAME = "UAPdate"
-TAGLINE = "UFO and UAP podcasts, made simple"
-NOTE = (f"{NAME} is independent. Summaries are our own and do not imply sponsorship or "
+TAGLINE = "UFO and UAP news and podcasts, made simple"
+NOTE = (f"{NAME} is independent. News briefs and summaries are our own and do not imply sponsorship or "
         "endorsement by any show. Claims are the speakers' own; we report who said what, and link to the original.")
 
 SH = {  # the order here is the order shows appear on the site
@@ -169,7 +169,7 @@ def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst)
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
-    navs = [("", "Latest", "home"), ("news/", "News", "news"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
+    navs = [("", "Home", "home"), ("news/", "News", "news"), ("podcasts/", "Podcasts", "podcasts"), ("shows/", "Shows", "shows"), ("topics/", "Topics", "topics"), ("guests/", "Guests", "guests"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
@@ -209,35 +209,73 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
     open(out, "w", encoding="utf-8").write(html)
 
 # ---------- clean generated folders ----------
-for d in ("episodes", "shows", "topics", "guests", "threads", "news", "about"):
+for d in ("episodes", "shows", "topics", "guests", "threads", "news", "podcasts", "about"):
     shutil.rmtree(d, ignore_errors=True)
 
 # ---------- home ----------
 L = EP[0]; P = ""
-side = "".join(f'<li><a href="episodes/{e["s"]}/">{esc(e["h"])}</a><div class="meta">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div></li>' for e in EP[1:6])
-chips = "".join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{esc(n)}</button>'
-                for k, n in [("all", "All shows")] + [(k, v["n"]) for k, v in SH.items()])
 hours = round(sum(e["m"] for e in EP) / 60)
-news_strip = (f'<section class="nstrip"><div class="mh"><h2>Latest UAP news</h2><a href="news/">All news</a></div>'
-              f'<div class="nlist">{"".join(news_item(n, P, eps=False) for n in NW[:3])}</div></section>') if NW else ""
-home = f"""<section class="lead"><div><a href="episodes/{L["s"]}/" style="display:block;margin-bottom:16px">{cover(L, P, True)}</a><div class="kick">Latest · {esc(SH[L["sh"]]["n"])}</div><h1><a href="episodes/{L["s"]}/" style="color:inherit;text-decoration:none">{esc(L["h"])}</a></h1><p style="font-size:19px;margin:0 0 10px">{esc(L["dk"])}</p><div class="meta" style="margin-bottom:12px">{fd(L["d"])} · {ln(L["m"])} · with {with_guests(L, P)}</div><a class="go" href="episodes/{L["s"]}/">Read the summary</a></div>
-<div class="side"><div class="stat"><div><b>{len(EP)}</b><span>episodes summarized</span></div><div><b>{hours} hrs</b><span>of listening, condensed</span></div></div><h2>Recently summarized</h2><ol>{side}</ol></div></section>
-{news_strip}<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
-<div class="feed" id="feed">{"".join(card(e, P, True) for e in EP)}</div><p class="empty" id="none" hidden>No episodes match that search.</p>"""
+def hl_news(n, P):
+    return f'<li><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/#{esc(n["id"])}">{esc(n["h"])}</a></li>'
+def hl_ep(e, P):
+    return f'<li><div class="nk" style="color:{SH[e["sh"]]["c"]}">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div><a href="{P}episodes/{e["s"]}/">{esc(e["h"])}</a></li>'
+# stories that are both in the news and on the podcasts
+XO = sorted((k for k in TH if news_on(k) and mentions(k)),
+            key=lambda k: max([n["d"] for n in news_on(k)] + [e["d"] for e, _ in mentions(k)]), reverse=True)[:3]
+def xo_card(k, P):
+    ns = news_on(k)[:2]; eps = []
+    for e, _ in mentions(k):
+        if e not in eps: eps.append(e)
+    nl = "".join(f'<li><a href="{P}news/#{esc(n["id"])}">{esc(n["h"])}</a> <span class="meta">{fd(n["d"])}</span></li>' for n in ns)
+    el = "".join(f'<li><span class="sd" style="background:{SH[e["sh"]]["c"]}"></span><a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}</a> <span class="meta">{fd(e["d"])}</span></li>' for e in eps)
+    return (f'<article class="xo"><h3>{esc(TH[k]["n"])}</h3><p>{esc(TH[k]["d"])}</p><div class="xog">'
+            f'<div><div class="xl">In the news</div><ul>{nl}</ul></div><div><div class="xl">On the podcasts</div><ul>{el}</ul></div></div></article>')
+TN = NW[0] if NW else None
+news_col = (f'<div class="col"><div class="colh"><h2>The news</h2><a href="news/">All news</a></div>'
+            f'<article class="ni nbig"><div class="nk">{KD[TN["k"]]} · {fd(TN["d"])}</div><h3><a href="news/#{esc(TN["id"])}">{esc(TN["h"])}</a></h3><p>{esc(TN["x"])}</p>'
+            f'<div class="nsrc">Source: ' + " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in TN["src"]) + '</div></article>'
+            f'<ul class="hl">{"".join(hl_news(n, P) for n in NW[1:5])}</ul></div>') if TN else ""
+pod_col = (f'<div class="col"><div class="colh"><h2>The podcasts</h2><a href="podcasts/">All episodes</a></div>'
+           f'<a href="episodes/{L["s"]}/" style="display:block;margin-bottom:12px">{cover(L, P)}</a>'
+           f'<div class="nk" style="color:{SH[L["sh"]]["c"]}">{esc(SH[L["sh"]]["n"])} · {fd(L["d"])} · {ln(L["m"])}</div>'
+           f'<h3 class="ph"><a href="episodes/{L["s"]}/">{esc(L["h"])}</a></h3><p>{esc(L["dk"])}</p>'
+           f'<ul class="hl">{"".join(hl_ep(e, P) for e in EP[1:5])}</ul></div>')
+xo_html = (f'<section class="xos"><div class="colh"><h2>Where the news meets the podcasts</h2></div>'
+           f'<p class="meta" style="margin:0 0 12px">Stories that are making news and being discussed on the shows, side by side.</p>'
+           f'<div class="xol">{"".join(xo_card(k, P) for k in XO)}</div></section>') if XO else ""
+home = f"""<section class="hero"><h1>UFO and UAP news and podcasts, made simple.</h1>
+<p>Every day we read the news and listen to the shows, then tell you what actually happened, who said what, and where to go for more.</p>
+<div class="hstat"><span><b>{len(NW)}</b> news stories</span><span><b>{len(EP)}</b> podcast episodes summarized</span><span><b>{hours} hrs</b> of listening, condensed</span><span><b>{len(SH)}</b> shows</span></div></section>
+<section class="split">{news_col}{pod_col}</section>
+{xo_html}
+<section class="more"><div class="colh"><h2>More from the podcasts</h2><a href="podcasts/">Search all episodes</a></div>{grid(EP[5:11], P) if len(EP) > 5 else ""}</section>"""
 home_js = """<script>
 (()=>{const h=location.hash.slice(1);const m=h.match(/^(ep|show|topic)-([a-z0-9-]+)$/);
 if(m){location.replace({ep:'episodes/',show:'shows/',topic:'topics/'}[m[1]]+m[2]+'/');return}
-if(['shows','topics','guests','about'].includes(h)){location.replace(h+'/');return}
-let f='all',q='';const cards=[...document.querySelectorAll('#feed .card')],none=document.getElementById('none');
+if(['shows','topics','guests','about'].includes(h)){location.replace(h+'/')}})();
+</script>
+"""
+page("index.html", f"{NAME}: {TAGLINE}",
+     f"UFO and UAP news and podcasts in plain language: the day's real developments with sources, and summaries of new episodes from {SHOW_LIST}.",
+     home, "home", P, jsonld={"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/"}, extra=home_js)
+
+# ---------- podcasts (all episodes, searchable) ----------
+P = "../"
+chips = "".join(f'<button class="chip" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{esc(n)}</button>'
+                for k, n in [("all", "All shows")] + [(k, v["n"]) for k, v in SH.items()])
+pods = f"""<section class="pg" style="max-width:none"><h1>Podcasts</h1><p style="max-width:68ch">Plain-language summaries of new episodes from {esc(SHOW_LIST)}: the key takeaways, who said what, and links to listen.</p></section>
+<div class="bar"><input type="search" id="q" placeholder="Search episodes, guests, topics" aria-label="Search episodes">{chips}</div>
+<div class="feed" id="feed">{"".join(card(e, P, True) for e in EP)}</div><p class="empty" id="none" hidden>No episodes match that search.</p>"""
+pods_js = """<script>
+(()=>{let f='all',q='';const cards=[...document.querySelectorAll('#feed .card')],none=document.getElementById('none');
 const draw=()=>{const s=q.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(f==='all'||c.dataset.sh===f)&&(!s||c.dataset.q.includes(s));c.hidden=!ok;if(ok)n++});none.hidden=n>0};
 document.getElementById('q').addEventListener('input',e=>{q=e.target.value;draw()});
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()});
 })();
 </script>
 """
-page("index.html", f"{NAME}: {TAGLINE}",
-     f"Plain-language summaries of new episodes from UFO and UAP podcasts including {SHOW_LIST}: key takeaways, who said what, and links to listen.",
-     home, "home", P, jsonld={"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/"}, extra=home_js)
+page("podcasts/", f"UFO and UAP podcast summaries | {NAME}",
+     f"Searchable plain-language summaries of every episode we cover from {SHOW_LIST}.", pods, "podcasts", P, extra=pods_js)
 
 # ---------- episodes ----------
 P = "../../"
@@ -355,17 +393,20 @@ page("news/", f"UFO and UAP news, made simple | {NAME}",
 
 # ---------- about, 404 ----------
 P = "../"
-page("about/", f"About | {NAME}", f"Why {NAME} exists and how its UFO podcast summaries are written.",
-     f'<section class="pg"><h1>About</h1><p>UFO podcasts run two to three hours and there are dozens of them. {NAME} summarizes new episodes in plain language so you can see what was said, and decide what\'s worth a full listen.</p><p>Every summary reports what the guests and hosts claim, in their words, attributed to them. We don\'t vouch for the claims; we tell you who made them and where. Every summary links to the original episode.</p><p class="meta">{len(EP)} episodes from {len(SH)} shows so far, summarized from full transcripts. A weekly email is planned.</p></section>',
+page("about/", f"About | {NAME}", f"Why {NAME} exists and how its UFO and UAP news briefs and podcast summaries are written.",
+     f'<section class="pg"><h1>About</h1><p>The UFO and UAP story moves in two places at once: in the news (Congress, government records, official reports) and on long-form podcasts where whistleblowers, journalists and researchers talk for hours. {NAME} follows both and makes them simple.</p>'
+     f'<p><b>News:</b> every day we pick out the real developments and explain them in a few sentences, with a link to every source. <b>Podcasts:</b> we summarize new episodes in plain language so you can see what was said and decide what is worth a full listen. When a story shows up in both, we link them.</p>'
+     f'<p>We report claims as claims: who made them, where, and what has and hasn\'t been verified. We don\'t vouch for them.</p>'
+     f'<p class="meta">{len(NW)} news stories and {len(EP)} episodes from {len(SH)} shows so far. Daily and weekly emails are coming soon.</p></section>',
      "about", P)
 # 404 is served at any depth, so it uses absolute links.
 P404 = SITE + "/"
 page("404.html", f"Page not found | {NAME}", "That page doesn't exist.",
-     f'<section class="pg"><h1>Page not found</h1><p>That page doesn\'t exist. <a href="{P404}">Go to the latest episodes</a>.</p></section>', "", P404)
+     f'<section class="pg"><h1>Page not found</h1><p>That page doesn\'t exist. <a href="{P404}">Go to the homepage</a>.</p></section>', "", P404)
 
 # ---------- sitemap ----------
 latest = EP[0]["d"]
-urls = [("", latest), ("shows/", latest), ("topics/", latest), ("guests/", latest), ("about/", latest)]
+urls = [("", latest), ("podcasts/", latest), ("shows/", latest), ("topics/", latest), ("guests/", latest), ("about/", latest)]
 urls += [(f"episodes/{e['s']}/", e["d"]) for e in EP]
 urls += [(f"shows/{k}/", max([e["d"] for e in EP if e["sh"] == k], default=latest)) for k in SH]
 urls += [(f"topics/{t}/", max([e["d"] for e in topic_eps(t)], default=latest)) for t in LIVE]
