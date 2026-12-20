@@ -38,6 +38,8 @@ EM = {
 def _join(names): return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names)
 SHOW_LIST = _join([v["n"] for v in SH.values()])
 
+import hashlib
+CSSV = hashlib.sha1(open("assets/site.css", "rb").read()).hexdigest()[:8]  # cache-buster for the stylesheet
 def esc(s): return _esc(str(s), quote=True)
 def fd(d):
     x = datetime.date.fromisoformat(d); return f"{x:%b} {x.day}, {x.year}"
@@ -188,7 +190,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
 <meta property="og:url" content="{esc(canon)}">
 {og}{ld}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{P}assets/site.css">
+<link rel="stylesheet" href="{P}assets/site.css?v={CSSV}">
 </head>
 <body>
 <header class="top"><div class="w">
