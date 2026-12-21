@@ -177,3 +177,8 @@ a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:720px){.sub{grid-template-columns:1fr}}
 .ni h1{margin:4px 0 8px;font-size:28px;line-height:1.2}.ni+h2{margin-top:28px}
+.xp .kt h2{font-size:20px}.xp .kt p{margin:0;font-size:17px}
+.xtl{margin-top:8px}.xtl li{grid-template-columns:110px minmax(0,1fr);padding-bottom:16px}.xtl .td{font-weight:700;font-size:14px}
+.faq{max-width:68ch}.faq h3{font-size:19px;margin:18px 0 4px}.faq p{margin:0}
+.xsrc{padding-left:20px;font-size:15px;max-width:68ch}.xsrc li{margin-bottom:6px}
+.xstart{font-size:15px;font-weight:600;margin:10px 0 0}

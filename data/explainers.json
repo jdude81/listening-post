@@ -1,0 +1,218 @@
+{
+ "uap-disclosure-act": {
+  "n": "The UAP Disclosure Act, explained",
+  "s": "UAP Disclosure Act",
+  "q": "What is the UAP Disclosure Act, and did it pass?",
+  "dk": "The UAP Disclosure Act is a proposed law, first written by Senators Chuck Schumer and Mike Rounds in 2023, that would force the U.S. government to gather its records on unidentified anomalous phenomena (UAP, the official term for UFOs) and release them on a schedule, overseen by an independent review board. Only a weakened piece of it has ever become law: a 2023 requirement that agencies send UAP records to the National Archives. The full version, with the review board and the power to take over any recovered materials, has been stripped from the annual defense bill every year since, including the fiscal 2027 bill in December 2026.",
+  "u": "2026-12-21",
+  "sec": [
+   {"h": "What the act would do", "p": [
+    "The bill is modeled on the 1992 law that forced the release of records on President Kennedy's assassination. It starts from a presumption that UAP records should be public, and puts the burden on agencies to justify keeping anything secret.",
+    "Its main parts are a UAP Records Collection at the National Archives; an independent, nine-member Review Board, appointed by the president and confirmed by the Senate, that decides what can stay classified and can demand records; a deadline for releasing what is cleared; and a clause giving the government ownership of any recovered technology of unknown origin or biological evidence of non-human intelligence, wherever it is held, including at private contractors.",
+    "That last clause is why the act is so closely tied to crash-retrieval claims: its sponsors wrote it to cover materials that whistleblowers say exist, while noting that they may not. The bill's own language about such materials is conditional."
+   ]},
+   {"h": "What actually became law", "p": [
+    "In December 2023 the fiscal 2024 defense bill kept only a slimmed-down version. It created the UAP Records Collection at the National Archives and told agencies to transfer their UAP records there, but it dropped the independent review board and the requirement to take control of recovered materials held by private companies. Schumer said at the time that the House had refused to work with the Senate on those parts.",
+    "The practical effect is that agencies decide for themselves what to declassify. Supporters of the full act say that is the problem the review board was meant to solve."
+   ]},
+   {"h": "Why it keeps getting dropped", "p": [
+    "Each year the full act has been offered as an amendment to the National Defense Authorization Act (NDAA), the must-pass annual defense bill. Each year it has been removed in closed-door negotiations between the House and Senate armed services committees, where no individual votes are recorded, so it is not on the record who blocked it.",
+    "Supporters, including Rep. Eric Burlison, say the Pentagon and intelligence agencies oppose losing control of what gets released. No lawmaker or official has publicly taken responsibility for removing it."
+   ]},
+   {"h": "Where it stands now", "p": [
+    "In July 2026 the House, for the first time, adopted the full act as part of its own defense bill, through an amendment from Rep. Burlison. In the Senate, Schumer and Rounds filed it again in June 2026, but it never got a vote. The compromise defense bill released on December 8, 2026 left it out entirely.",
+    "That compromise bill then failed in the House three times in about a week over unrelated disputes, the last on December 16, 2026, so as of December 21 there is no fiscal 2027 defense law at all. Separately, the administration has been releasing UAP files on its own since May 2026 through the Pentagon's war.gov/ufo site, which is a policy choice rather than a legal requirement and could be changed by a future administration."
+   ]}
+  ],
+  "tl": [
+   {"d": "2023-07-14", "x": "Senators Schumer and Rounds unveil the UAP Disclosure Act as an amendment to the fiscal 2024 defense bill, with bipartisan cosponsors."},
+   {"d": "2023-12-13", "x": "Final defense bill text keeps a National Archives records collection but drops the review board and the recovered-materials clause."},
+   {"d": "2024-07", "x": "The full act is offered again for the fiscal 2025 defense bill. It is not in the final law."},
+   {"d": "2025-07", "x": "Schumer and Rounds file it again for fiscal 2026, and Burlison files a House version. Neither survives; the final law adds smaller UAP items, such as briefings on military intercepts."},
+   {"d": "2026-06-24", "x": "Schumer files the act as an amendment to the Senate's fiscal 2027 defense bill. It never gets a vote."},
+   {"d": "2026-07-22", "x": "The House adopts Burlison's amendment, the full act, and passes its defense bill 216 to 212."},
+   {"d": "2026-12-08", "x": "The negotiated House-Senate defense bill is released without the act."},
+   {"d": "2026-12-16", "x": "The House rejects the defense bill for a third time, over issues unrelated to UAP."}
+  ],
+  "faq": [
+   {"q": "Is the UAP Disclosure Act law?", "a": "Not in full. A smaller piece became law in December 2023, creating a UAP records collection at the National Archives. The independent review board and the power to take over recovered materials have never passed."},
+   {"q": "Who wrote the UAP Disclosure Act?", "a": "Senate Democratic leader Chuck Schumer and Republican Senator Mike Rounds introduced it in July 2023. In the House, Rep. Eric Burlison has led the effort since 2025."},
+   {"q": "Why was it removed from the NDAA?", "a": "It has been dropped each year in closed House-Senate negotiations with no recorded votes. Supporters blame resistance from the Pentagon and intelligence agencies; no official has publicly taken responsibility."},
+   {"q": "What is the review board?", "a": "A proposed panel of nine people, appointed by the president and confirmed by the Senate, that would decide which UAP records can stay classified, with power to demand records from agencies."},
+   {"q": "Does the act say the government has alien technology?", "a": "No. It says that if any recovered technology of unknown origin or non-human biological evidence exists, the government should take control of it. Whether any exists is the unproven question at the heart of the debate."}
+  ],
+  "src": [
+   {"n": "The Debrief: The UAP Disclosure Act of 2023, what we know", "u": "https://thedebrief.org/the-uap-disclosure-act-of-2023-what-we-know-about-chuck-schumer-and-the-senates-new-push-for-uap-transparency/"},
+   {"n": "Senate Democrats: Schumer and Rounds floor colloquy on the final 2023 provisions", "u": "https://www.democrats.senate.gov/newsroom/press-releases/majority-leader-schumer-and-republican-senator-mike-rounds-floor-colloquy-on-unidentified-anomalous-phenomena-provisions-in-the-ndaa-and-future-legislation-on-uaps"},
+   {"n": "DefenseScoop: UAP provisions in the fiscal 2026 defense bill", "u": "https://defensescoop.com/2025/12/10/uap-ufo-military-intercepts-north-america-fy-2026-ndaa/"},
+   {"n": "Rep. Eric Burlison: House adopts UAP disclosure amendment", "u": "https://burlison.house.gov/media/press-releases/house-adopts-burlison-amendment-establishing-uap-disclosure-framework"},
+   {"n": "New Space Economy: fiscal 2027 defense bill drafts omit the act", "u": "https://newspaceeconomy.ca/2026/12/11/uap-disclosure-act-omitted-fy-2027-defense-bill-drafts/"},
+   {"n": "Roll Call: NDAA is knocked down again in the House", "u": "https://rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house"}
+  ],
+  "t": ["congress", "records"],
+  "th": ["disclosure-act", "house-inquiry"],
+  "ex": ["aaro", "crash-retrievals", "david-grusch"]
+ },
+ "aaro": {
+  "n": "AARO, the Pentagon's UFO office, explained",
+  "s": "AARO",
+  "q": "What is AARO, and what has it found?",
+  "dk": "AARO, the All-domain Anomaly Resolution Office, is the U.S. Defense Department office that collects and investigates reports of unidentified anomalous phenomena (UAP), the government's term for UFOs. It was set up in July 2022 and is led by Jon Kosloski. Its official position is that it has found no evidence of alien technology and no hidden program to recover or copy it. Most cases it has closed turned out to be balloons, drones, birds, satellites or aircraft, but many others stay open for lack of data. Critics, including several whistleblowers and members of Congress, say AARO has not been given, or has not sought, the full picture.",
+  "u": "2026-12-21",
+  "sec": [
+   {"h": "Where AARO came from", "p": [
+    "AARO is the latest in a line of Pentagon UAP efforts. A Defense Intelligence Agency program known as AATIP ran from 2007 to 2012. In 2020 the Pentagon created the UAP Task Force, which produced a preliminary report in June 2021 saying 143 of 144 incidents it reviewed were unexplained. A short-lived successor office followed in November 2021, and in July 2022 Congress and the Pentagon replaced it with AARO, with a broader remit covering air, sea, space and objects that seem to move between them.",
+    "Congress wrote AARO's duties into law. It must report regularly to lawmakers, and it is allowed to look at government records going back to 1945."
+   ]},
+   {"h": "Who runs it", "p": [
+    "Its first director, physicist Sean Kirkpatrick, left at the end of 2023. Deputy director Timothy Phillips led it in the meantime, and Jon Kosloski, a longtime National Security Agency scientist, was named director in August 2024. AARO's website still lists him as director."
+   ]},
+   {"h": "What it has reported", "p": [
+    "In March 2024 AARO published the first volume of its historical report, covering U.S. government involvement with UAP from 1945 onward. It said it found no verifiable evidence that any government or private program had recovered or reverse-engineered alien technology. It said many such stories trace back to misunderstood real programs, such as the Project Mogul balloons behind the 1947 Roswell story, secret spy planes and satellites, and a proposed program called Kona Blue that was never approved.",
+    "Its annual report released in November 2024 counted 757 new reports in about a year, and 1,652 in total. All the cases it resolved had ordinary explanations, and it said it had no data showing UAP had been captured or studied. About 21 cases were flagged as worth further analysis. Kosloski has also said publicly that a small number of cases show what he called true anomalies that he cannot explain."
+   ]},
+   {"h": "Criticism", "p": [
+    "Whistleblowers including David Grusch, and lawmakers such as Reps. Tim Burchett, Anna Paulina Luna and Eric Burlison, say AARO's conclusions rest on what agencies chose to share with it, and that some witnesses would not talk to it. Former Pentagon official Christopher Mellon has said many witnesses distrust the office. Kirkpatrick, for his part, has argued that cover-up claims come from circular retelling and unsupported beliefs, and that critics have produced no verifiable evidence.",
+    "Skeptics raise the opposite concern: that keeping cases open because data is thin can make ordinary sightings sound more mysterious than they are."
+   ]},
+   {"h": "AARO and the 2026 file releases", "p": [
+    "Since May 2026 the Pentagon has published batches of declassified UAP files at war.gov/ufo, following a February 2026 presidential order to release such records. The site has had nine releases through December 2026. Several include AARO case reports, such as a June 2026 report of an orange object appearing to release smaller red ones. The Pentagon describes the posted cases as unresolved, meaning it could not determine what they were, not that they are anything exotic."
+   ]}
+  ],
+  "tl": [
+   {"d": "2020-08-14", "x": "The Pentagon announces the UAP Task Force."},
+   {"d": "2021-06-25", "x": "The intelligence community's preliminary UAP report says 143 of 144 incidents are unexplained."},
+   {"d": "2022-07-20", "x": "The Pentagon announces AARO, replacing the earlier office."},
+   {"d": "2023-12-01", "x": "First director Sean Kirkpatrick leaves AARO."},
+   {"d": "2024-03-08", "x": "AARO's historical report says it found no evidence of recovered or reverse-engineered alien technology."},
+   {"d": "2024-08-26", "x": "Jon Kosloski is named AARO director."},
+   {"d": "2024-11-14", "x": "AARO's annual report counts 757 new reports and 1,652 in total."},
+   {"d": "2026-05-08", "x": "The Pentagon's first declassified UAP file release goes up at war.gov/ufo."},
+   {"d": "2026-12-11", "x": "The ninth war.gov/ufo release, mostly on the 1952 Washington sightings, includes a 2026 AARO memo."}
+  ],
+  "faq": [
+   {"q": "What does AARO stand for?", "a": "All-domain Anomaly Resolution Office. All-domain means it covers objects in the air, at sea, in space, and ones that appear to move between them."},
+   {"q": "Who is the director of AARO?", "a": "Jon T. Kosloski, a former National Security Agency scientist, named in August 2024 and still listed as director on AARO's website."},
+   {"q": "Has AARO found evidence of aliens?", "a": "No. Its official reports say it has found no evidence of extraterrestrial beings or technology, and no evidence of a hidden program to recover or reverse-engineer it. Some cases remain unexplained for lack of data."},
+   {"q": "How do I report a UFO to AARO?", "a": "AARO takes reports through its website, aaro.mil, mainly from current and former U.S. government employees, service members and contractors. The site explains who can report and how. Pilots also report to the FAA."},
+   {"q": "Why do critics distrust AARO?", "a": "Whistleblowers and some lawmakers say AARO only sees what agencies choose to share, and that its historical report did not engage with their strongest claims. AARO's former director says critics have not produced verifiable evidence."}
+  ],
+  "src": [
+   {"n": "AARO: leadership", "u": "https://www.aaro.mil/About/Leaders"},
+   {"n": "NPR: Pentagon finds no evidence of alien technology in new UFO report", "u": "https://www.npr.org/2024/03/08/1237100622/pentagon-ufo-report-no-evidence-alien-technology"},
+   {"n": "Space.com: AARO historical report", "u": "https://www.space.com/pentagon-ufo-office-aaro-historical-report-no-emprical-evidence-alien-technology"},
+   {"n": "ODNI: AARO consolidated annual report, November 2024 (PDF)", "u": "https://archive.dni.gov/files/ODNI/documents/assessments/DOD-AARO-Consolidated-Annual-Report-on-UAP-Nov2024.pdf"},
+   {"n": "Wikipedia: All-domain Anomaly Resolution Office", "u": "https://en.wikipedia.org/wiki/All-domain_Anomaly_Resolution_Office"},
+   {"n": "Wikipedia: United States UFO files", "u": "https://en.wikipedia.org/wiki/United_States_UFO_files"},
+   {"n": "War.gov: UAP file releases", "u": "https://www.war.gov/ufo/"}
+  ],
+  "t": ["records", "pilots", "congress"],
+  "th": [],
+  "ex": ["uap-disclosure-act", "crash-retrievals", "david-grusch"]
+ },
+ "david-grusch": {
+  "n": "David Grusch, the UFO whistleblower, explained",
+  "s": "David Grusch",
+  "q": "Who is David Grusch, and what did he claim?",
+  "dk": "David Grusch is a former U.S. Air Force intelligence officer who worked on the Pentagon's UAP task force. In June 2023 he went public with the claim that the U.S. government and defense contractors have recovered craft of non-human origin over decades, and that these programs were hidden from Congress. He repeated the claims under oath to a House committee in July 2023. He says his information comes from about 40 witnesses and classified documents he gave to the intelligence community's inspector general. He has not shown public evidence of the craft, and the Pentagon says it has found nothing to back his claims. They remain unverified.",
+  "u": "2026-12-21",
+  "sec": [
+   {"h": "Who he is", "p": [
+    "Grusch served as an Air Force intelligence officer, including a deployment to Afghanistan, then worked at the National Reconnaissance Office, which runs U.S. spy satellites, and the National Geospatial-Intelligence Agency, which analyzes imagery. From 2019 to 2021 he was the reconnaissance office's representative on the Pentagon's UAP Task Force, and he later co-led UAP analysis at the geospatial agency. He left government in April 2023."
+   ]},
+   {"h": "What he claims", "p": [
+    "In a June 2023 article in The Debrief by journalists Leslie Kean and Ralph Blumenthal, and in a NewsNation interview with Ross Coulthart, Grusch said the U.S. and its allies hold partial and intact craft of non-human origin, that recoveries have been going on for decades and still are, and that the programs were kept from Congress illegally.",
+    "At a House Oversight Committee hearing on July 26, 2023, alongside former Navy pilots David Fravor and Ryan Graves, he testified under oath that he had been denied access to a long-running crash retrieval and reverse-engineering program. Asked whether the government has the bodies of pilots from such craft, he said non-human biologics had been recovered. He said he could share details, including names and locations, only in a classified setting.",
+    "He says he filed a complaint with the intelligence community's inspector general in 2022, which found it credible and urgent, and that he suffered retaliation for his reporting. Those were findings about his complaint's handling, not a verification of the craft."
+   ]},
+   {"h": "What the government says", "p": [
+    "The Pentagon has said AARO found no verifiable information to back claims of a recovery or reverse-engineering program. AARO's March 2024 historical report reached the same conclusion and said such stories often spread by circular retelling. NASA has said it has no credible evidence of extraterrestrial life. Grusch's supporters respond that AARO only sees what agencies hand over.",
+    "Some lawmakers who received classified briefings, including from the intelligence community's inspector general in January 2024, said afterward that they had learned nothing new about his allegations."
+   ]},
+   {"h": "Since the hearing", "p": [
+    "Grusch has continued to speak publicly and push for laws to protect UAP whistleblowers. On June 9, 2026 he joined Reps. Burlison, Luna, Burchett and Jared Moskowitz at a Capitol press conference calling for the president to release witnesses from secrecy agreements and grant them immunity, and for full release of UAP files.",
+    "In December 2026 The Debrief added an editor's note to its original 2023 article, saying it could no longer confirm the background of one pseudonymous source quoted alongside Grusch and removing that material. The note said the authors stand by the rest of their reporting."
+   ]}
+  ],
+  "tl": [
+   {"d": "2019", "x": "Grusch begins about two years as the National Reconnaissance Office's representative to the Pentagon's UAP task force."},
+   {"d": "2022-07", "x": "The intelligence community inspector general finds his complaint credible and urgent, according to Grusch."},
+   {"d": "2023-04-07", "x": "Grusch leaves government."},
+   {"d": "2023-06-05", "x": "The Debrief and NewsNation publish his claims of recovered non-human craft."},
+   {"d": "2023-07-26", "x": "He testifies under oath to the House Oversight Committee with David Fravor and Ryan Graves."},
+   {"d": "2024-03-08", "x": "AARO's historical report says it found no evidence of recovered alien craft or reverse-engineering programs."},
+   {"d": "2026-06-09", "x": "Grusch and four House members hold a Capitol press conference calling for whistleblower immunity."},
+   {"d": "2026-12-11", "x": "The Debrief adds an editor's note to its 2023 article, removing material from one pseudonymous source."}
+  ],
+  "faq": [
+   {"q": "What did David Grusch say under oath?", "a": "That he was denied access to a decades-long program that recovers and studies craft of non-human origin, and that non-human biologics have been recovered. He said details could only be given in a classified setting."},
+   {"q": "Has Grusch's testimony been proven?", "a": "No. He has not shown public evidence of recovered craft, and the Pentagon's UAP office says it found no evidence such programs exist. His supporters say the evidence is classified."},
+   {"q": "Did Grusch see the craft himself?", "a": "He has said his account is based on interviews with about 40 witnesses and on documents, not on seeing craft himself."},
+   {"q": "Where did Grusch work?", "a": "The U.S. Air Force, the National Reconnaissance Office and the National Geospatial-Intelligence Agency, including a role on the Pentagon's UAP task force from 2019 to 2021."}
+  ],
+  "src": [
+   {"n": "The Debrief: Intelligence officials say U.S. has retrieved non-human craft (June 2023, with December 2026 editor's note)", "u": "https://thedebrief.org/uap/intelligence-officials-say-u-s-has-retrieved-non-human-craft"},
+   {"n": "House Oversight Committee: July 26, 2023 hearing", "u": "https://oversight.house.gov/hearing/unidentified-anomalous-phenomena-implications-on-national-security-public-safety-and-government-transparency"},
+   {"n": "Wikipedia: David Grusch UFO whistleblower claims", "u": "https://en.wikipedia.org/wiki/David_Grusch_UFO_whistleblower_claims"},
+   {"n": "NPR: Pentagon finds no evidence of alien technology", "u": "https://www.npr.org/2024/03/08/1237100622/pentagon-ufo-report-no-evidence-alien-technology"},
+   {"n": "Washington Times: lawmakers and whistleblower demand full disclosure (June 9, 2026)", "u": "https://www.washingtontimes.com/news/2026/jun/9/lawmakers-whistleblower-demand-full-disclosure-governments/"}
+  ],
+  "t": ["retrievals", "biologics", "congress"],
+  "th": [],
+  "ex": ["crash-retrievals", "aaro", "uap-disclosure-act"]
+ },
+ "crash-retrievals": {
+  "n": "UFO crash retrievals, explained",
+  "s": "Crash retrievals",
+  "q": "Does the U.S. have crashed UFOs? What the crash retrieval claims say",
+  "dk": "Crash retrieval is the claim that the U.S. government, often working through defense contractors, has secretly recovered crashed or landed craft of non-human origin, and sometimes bodies, and tried to copy the technology. The idea goes back to the 1947 Roswell story and returned to the mainstream when whistleblower David Grusch testified about it to Congress in 2023. Others, including Luis Elizondo and Jake Barber, have since made similar claims. No physical evidence has been made public, and the Pentagon's UAP office says it found no evidence such programs exist. The claims are unverified.",
+  "u": "2026-12-21",
+  "sec": [
+   {"h": "Where the idea comes from", "p": [
+    "In July 1947 an Army Air Forces base in Roswell, New Mexico announced it had recovered a flying disc, then said the next day it was a weather balloon. The story faded until the late 1970s, when researchers began collecting witness accounts of a craft and bodies. Air Force reports in the 1990s, and AARO's 2024 historical review, say the debris came from Project Mogul, a then-secret program that flew balloon trains to listen for Soviet nuclear tests.",
+    "Over the following decades, retrieval stories attached themselves to many other places and dates. Many came from people relaying what someone else had told them, which is part of why they have been so hard to check."
+   ]},
+   {"h": "The modern claims", "p": [
+    "David Grusch, a former intelligence officer on the Pentagon's UAP task force, told Congress under oath in July 2023 that a decades-long retrieval and reverse-engineering program exists and was hidden from lawmakers. He said his account came from witnesses and documents, not from seeing craft himself.",
+    "At a House hearing in November 2024, Luis Elizondo, who says he ran the earlier Pentagon UAP program AATIP, testified that the government has run crash retrieval programs and has recovered technology. In January 2025 former Air Force helicopter pilot Jake Barber told NewsNation's Ross Coulthart that he flew missions to recover objects he believes were not human-made, and NewsNation aired video it said showed one being lifted. Barber became a UAP adviser to Rep. Eric Burlison in November 2026.",
+    "In December 2026 Liberation Times reported an unnamed intelligence source's claim that a secretive joint CIA and Navy office handled objects recovered from the sea. All of these accounts are unverified, and none has come with physical evidence available for independent testing."
+   ]},
+   {"h": "What the government says", "p": [
+    "AARO's March 2024 historical report said it found no verifiable evidence that the U.S. government or any company has recovered or reverse-engineered alien technology. It said many stories grew out of real but secret human programs, such as spy planes, spy satellites and high-altitude balloons, and spread by people retelling each other's accounts. Supporters of the claims say AARO was not given access to the programs in question, which is why they want an independent review."
+   ]},
+   {"h": "Why it matters for Congress", "p": [
+    "The full UAP Disclosure Act would give the government ownership of any recovered technology of unknown origin or non-human biological material, including at private contractors, and an independent board to find it. That clause has been removed every year. In late 2026 Rep. Burlison sent records-preservation letters to companies and agencies named in a whistleblower's claims about two unusual materials, an effort the podcasts we cover have followed closely."
+   ]},
+   {"h": "What would settle it", "p": [
+    "Independent scientists getting access to a recovered object or material, official records that can be authenticated, or sworn testimony from people with direct, firsthand knowledge that can be checked against other evidence. Groups such as the Scientific Coalition for UAP Studies have called for any alleged materials to be tested independently. Until something like that happens, crash retrievals remain a claim, not an established fact."
+   ]}
+  ],
+  "tl": [
+   {"d": "1947-07-08", "x": "Roswell Army Air Field announces it has recovered a flying disc, then says it was a weather balloon."},
+   {"d": "2023-06-05", "x": "David Grusch's claims of recovered non-human craft are published."},
+   {"d": "2023-07-26", "x": "Grusch testifies about a retrieval program at a House Oversight hearing."},
+   {"d": "2024-03-08", "x": "AARO's historical report says it found no evidence of recovered or reverse-engineered alien technology."},
+   {"d": "2024-11-13", "x": "Luis Elizondo tells a House hearing the government has run crash retrieval programs."},
+   {"d": "2025-01", "x": "Former helicopter pilot Jake Barber goes public on NewsNation with claims of flying retrieval missions."},
+   {"d": "2026-12-02", "x": "Rep. Burlison sends 13 records-preservation letters tied to claims about two alleged materials."},
+   {"d": "2026-12-20", "x": "Liberation Times reports an anonymous source's claims of undersea recoveries handled by a CIA-Navy office."}
+  ],
+  "faq": [
+   {"q": "What is a UFO crash retrieval?", "a": "The claimed recovery of a crashed or landed craft of non-human origin, usually said to be carried out secretly by the military or defense contractors, followed by attempts to study and copy its technology."},
+   {"q": "Has the U.S. government admitted to crash retrievals?", "a": "No. The Pentagon's UAP office says it found no evidence of any recovery or reverse-engineering program. The claims come from whistleblowers and former officials, and remain unverified."},
+   {"q": "Was Roswell a crashed UFO?", "a": "The U.S. Air Force and AARO say the 1947 Roswell debris came from Project Mogul, a classified balloon program. Many researchers and witnesses dispute that, but no physical evidence of a craft has been made public."},
+   {"q": "Who has claimed the U.S. has recovered UFOs?", "a": "Among the best known are David Grusch, Luis Elizondo and Jake Barber. Each says the evidence is classified or held by contractors, and none has produced physical proof publicly."}
+  ],
+  "src": [
+   {"n": "Space.com: AARO historical report finds no empirical evidence of alien technology", "u": "https://www.space.com/pentagon-ufo-office-aaro-historical-report-no-emprical-evidence-alien-technology"},
+   {"n": "NPR: Experts testify about UAP at November 2024 House hearing", "u": "https://www.npr.org/2024/11/13/nx-s1-5189426/ufo-uap-hearing-congress-2024"},
+   {"n": "The Debrief: Intelligence officials say U.S. has retrieved non-human craft", "u": "https://thedebrief.org/uap/intelligence-officials-say-u-s-has-retrieved-non-human-craft"},
+   {"n": "The Debrief: The Jacob Barber UAP allegations", "u": "https://thedebrief.org/uap/covert-controversy-the-jacob-barber-uap-allegations"},
+   {"n": "Liberation Times: the CIA-Navy office at the centre of alleged undersea recoveries", "u": "https://www.liberationtimes.com/home/more-secretive-than-the-manhattan-project-the-cianavy-office-at-the-centre-of-alleged-undersea-ufo-recoveries"},
+   {"n": "Senate Democrats: Schumer and Rounds on what the 2023 law dropped", "u": "https://www.democrats.senate.gov/newsroom/press-releases/majority-leader-schumer-and-republican-senator-mike-rounds-floor-colloquy-on-unidentified-anomalous-phenomena-provisions-in-the-ndaa-and-future-legislation-on-uaps"}
+  ],
+  "t": ["retrievals", "biologics"],
+  "th": ["barber-retrieval", "two-materials", "preservation-letters"],
+  "ex": ["david-grusch", "uap-disclosure-act", "aaro"]
+ }
+}
