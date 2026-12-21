@@ -1,0 +1,58 @@
+name: Feed check
+
+# Free check of the four watched news feeds (Liberation Times, The Debrief, The Black Vault,
+# NewsNation). Only when a new UAP article appears does it start the "UAPdate breaking news"
+# Claude task, so quiet hours use no Claude usage.
+# Needs two repository secrets from that task's API trigger: ROUTINE_FIRE_URL and ROUTINE_FIRE_TOKEN.
+on:
+  schedule:
+    - cron: "*/20 12-23,0-3 * * *"   # every 20 minutes, about 7 a.m. to 11 p.m. Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feed-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recall articles already handled
+        uses: actions/cache/restore@v4
+        with:
+          path: seen.json
+          key: feed-seen-${{ github.run_id }}
+          restore-keys: feed-seen-
+      - name: Check the feeds
+        run: |
+          [ -f seen.json ] && before=$(sha1sum seen.json) || before=none
+          python3 .github/scripts/check_feeds.py seen.json new.txt
+          [ "$before" = "$(sha1sum seen.json)" ] && echo "changed=0" >> "$GITHUB_ENV" || echo "changed=1" >> "$GITHUB_ENV"
+      - name: Start the Claude breaking-news task
+        env:
+          ROUTINE_FIRE_URL: ${{ secrets.ROUTINE_FIRE_URL }}
+          ROUTINE_FIRE_TOKEN: ${{ secrets.ROUTINE_FIRE_TOKEN }}
+        run: |
+          [ -s new.txt ] || exit 0
+          if [ -z "$ROUTINE_FIRE_URL" ] || [ -z "$ROUTINE_FIRE_TOKEN" ]; then
+            echo "::warning::New articles found, but ROUTINE_FIRE_URL / ROUTINE_FIRE_TOKEN secrets are not set."
+            echo "changed=0" >> "$GITHUB_ENV"   # don't remember them, so they fire once the secrets exist
+            exit 0
+          fi
+          python3 -c 'import json; print(json.dumps({"text": "The free feed check found these new articles:\n" + open("new.txt").read()}))' > body.json
+          curl -sS --fail-with-body -X POST "$ROUTINE_FIRE_URL" \
+            -H "Authorization: Bearer $ROUTINE_FIRE_TOKEN" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "Content-Type: application/json" \
+            --data @body.json
+      - name: Remember handled articles
+        if: env.changed == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: seen.json
+          key: feed-seen-${{ github.run_id }}
