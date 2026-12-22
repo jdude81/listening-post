@@ -3,7 +3,8 @@ name: Feed check
 # Free check of the four watched news feeds (Liberation Times, The Debrief, The Black Vault,
 # NewsNation). Only when a new UAP article appears does it start the "UAPdate breaking news"
 # Claude task, so quiet hours use no Claude usage.
-# Needs two repository secrets from that task's API trigger: ROUTINE_FIRE_URL and ROUTINE_FIRE_TOKEN.
+# Needs the repository secret ROUTINE_FIRE_TOKEN from that task's API trigger. The fire URL is not
+# secret, so it lives here; a ROUTINE_FIRE_URL secret is no longer used.
 on:
   schedule:
     - cron: "*/20 12-23,0-3 * * *"   # every 20 minutes, about 7 a.m. to 11 p.m. Eastern
@@ -35,12 +36,14 @@ jobs:
           [ "$before" = "$(sha1sum seen.json)" ] && echo "changed=0" >> "$GITHUB_ENV" || echo "changed=1" >> "$GITHUB_ENV"
       - name: Start the Claude breaking-news task
         env:
-          ROUTINE_FIRE_URL: ${{ secrets.ROUTINE_FIRE_URL }}
+          ROUTINE_FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01HH6LksryPqvYjTr1FNfdas/fire
           ROUTINE_FIRE_TOKEN: ${{ secrets.ROUTINE_FIRE_TOKEN }}
         run: |
           [ -s new.txt ] || exit 0
-          if [ -z "$ROUTINE_FIRE_URL" ] || [ -z "$ROUTINE_FIRE_TOKEN" ]; then
-            echo "::warning::New articles found, but ROUTINE_FIRE_URL / ROUTINE_FIRE_TOKEN secrets are not set."
+          # Pasted secrets often carry stray spaces, newlines or quotes: drop them.
+          ROUTINE_FIRE_TOKEN=$(printf '%s' "$ROUTINE_FIRE_TOKEN" | tr -d '[:space:]"'"'")
+          if [ -z "$ROUTINE_FIRE_TOKEN" ]; then
+            echo "::warning::New articles found, but the ROUTINE_FIRE_TOKEN secret is not set."
             echo "changed=0" >> "$GITHUB_ENV"   # don't remember them, so they fire once the secrets exist
             exit 0
           fi
