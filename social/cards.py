@@ -5,7 +5,7 @@ Facebook, Threads, Reddit, iMessage or Slack.
     python3 social/cards.py      # make any missing cards
 
 build.py calls make_cards() on every build. A card is drawn once per news brief or explainer
-(assets/cards/news-<id>.png, assets/cards/ex-<key>.png) plus one for the whole site
+(assets/cards/news-<id>.png, assets/cards/ex-<key>.png), each story page (story-<thread>.png) plus one for the whole site
 (assets/cards/site.png), and redrawn only when its text changes (the text's hash sits in
 assets/cards/index.json). Needs Pillow; without it, the build skips cards and pages fall back
 to whatever cards already exist.
@@ -97,7 +97,7 @@ def _fd(d):
 LABELS = {"sightings": "Unverified report", "claims": "Unverified claim"}
 
 
-def specs(news, explainers, kinds):
+def specs(news, explainers, kinds, stories=()):
     yield "site", ("Daily briefing", "The real UFO and UAP news, in plain language, with a source on everything",
                    "News · Podcast summaries · Explainers", "")
     for n in news:
@@ -106,9 +106,11 @@ def specs(news, explainers, kinds):
                                    LABELS.get(n["k"], ""))
     for k, v in explainers.items():
         yield f"ex-{k}", ("Explainer", v["n"], f"Updated {_fd(v['u'])}", "")
+    for k, name, footer in stories:
+        yield f"story-{k}", ("Running story", f"{name}: who has said what", footer, "")
 
 
-def make_cards(news, explainers, kinds):
+def make_cards(news, explainers, kinds, stories=()):
     """Draw missing or changed cards; return the set of card names that exist."""
     idx_path = os.path.join(OUT, "index.json")
     idx = json.load(open(idx_path, encoding="utf-8")) if os.path.exists(idx_path) else {}
@@ -119,7 +121,7 @@ def make_cards(news, explainers, kinds):
         can_draw = False
         print("cards: Pillow is not installed, so no new share cards were drawn (pip install pillow).")
     have, changed = set(), False
-    for name, spec in specs(news, explainers, kinds):
+    for name, spec in specs(news, explainers, kinds, stories):
         path = os.path.join(OUT, f"{name}.png")
         h = hashlib.sha1(json.dumps([STYLE, spec]).encode()).hexdigest()[:12]
         if can_draw and (idx.get(name) != h or not os.path.exists(path)):
