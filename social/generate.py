@@ -4,7 +4,7 @@
     python3 social/generate.py            # add today's post (if any) to social/queue.json
     python3 social/generate.py --preview  # print every candidate, touch nothing
 
-Run from the repo root. Nothing here posts anything: it only drafts. The posting scripts read
+Run from the repo root. Nothing here posts anything: it only drafts. The posting scripts (x_post.py, bsky_post.py) read
 social/queue.json, and social/config.json's "mode" decides whether they post or only draft.
 
 Formats, best first (see the "UAPdate hands-off growth plan" doc):
