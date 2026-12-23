@@ -8,6 +8,7 @@ Editorial rules: briefs and summaries are written in our own words; claims are a
 - [UAP news](https://uapdate.com/news/): every brief, newest first
 - [Podcast episodes](https://uapdate.com/podcasts/): every summarized episode
 - [Explainers](https://uapdate.com/explainers/): plain-language guides to the big recurring stories
+- [Running stories](https://uapdate.com/stories/): who has said what on each recurring story
 - [Topics](https://uapdate.com/topics/)
 - [About](https://uapdate.com/about/)
 - [RSS feed](https://uapdate.com/feed.xml)
@@ -32,6 +33,20 @@ Editorial rules: briefs and summaries are written in our own words; claims are a
 - [UFO crash retrievals, explained](https://uapdate.com/explainers/crash-retrievals/) (updated 2026-12-21): Crash retrieval is the claim that the U.S. government, often working through defense contractors, has secretly recovered crashed or landed craft of non-human origin, and sometimes bodies, and tried to copy the technology. The idea goes…
 - [The Nimitz "Tic Tac" UFO encounter, explained](https://uapdate.com/explainers/nimitz-tic-tac/) (updated 2026-12-21): The Nimitz "Tic Tac" encounter is a November 14, 2004 incident in which U.S. Navy F/A-18F crews from the USS Nimitz carrier group, sent to check radar contacts about 100 miles southwest of San Diego, reported a smooth white object shaped…
 - [The Navy UFO videos (FLIR1, Gimbal and GoFast), explained](https://uapdate.com/explainers/navy-ufo-videos/) (updated 2026-12-21): FLIR1, Gimbal and GoFast are three short infrared videos recorded by U.S. Navy fighter jets: FLIR1 off California in November 2004, and Gimbal and GoFast off the U.S. East Coast in January 2015. They became public through The New York…
+
+## Running stories (who has said what, with sourcing labels)
+- [Bob Lazar and S4](https://uapdate.com/stories/lazar-s4/) (updated 2026-12-22): Bob Lazar's 1989 claims of working on recovered craft near Area 51, and what others say about him and the site.
+- [Psionics and remote viewing programs](https://uapdate.com/stories/psionics/) (updated 2026-12-22): Claims that people with reported psychic abilities have been used in secret programs, including to detect or interact with UAP.
+- [CE-5 and calling in orbs](https://uapdate.com/stories/ce5/) (updated 2026-12-22): Reports from people who say they can invite UAP, often lights or orbs, to appear through meditation and intention protocols such as CE-5, and the debate over what they are seeing.
+- [Records-preservation letters](https://uapdate.com/stories/preservation-letters/) (updated 2026-12-20): Rep. Eric Burlison's letters asking companies and agencies to preserve records tied to the two-materials claims, and what comes back.
+- [The UAP Disclosure Act](https://uapdate.com/stories/disclosure-act/) (updated 2026-12-20): The proposal for an independent review board to release UAP records, and its repeated removal from the annual defense bill.
+- [The House UAP inquiry](https://uapdate.com/stories/house-inquiry/) (updated 2026-12-20): The future of congressional hearings and the House task force on UAP as control of the committee changes in January.
+- [The Pentagon's UFO file releases](https://uapdate.com/stories/pursue-files/) (updated 2026-12-20): The batches of UFO records the Department of War has released under a presidential order since 2026, and what commentators say they do and do not contain.
+- [The two materials](https://uapdate.com/stories/two-materials/) (updated 2026-12-18): Claims, traced to Jake Barber's sources and a whistleblower, that two unidentified materials studied in labs under government contract are linked at a distance and that one can be made to levitate.
+- [Canada's parliamentary UAP study](https://uapdate.com/stories/canada-study/) (updated 2026-12-16): The Canadian House of Commons science and research committee's study of UAP, launched in late 2026, and the reports and sightings put before it.
+- [The JFK records](https://uapdate.com/stories/jfk-records/) (updated 2026-12-15): What newly reviewed records about President Kennedy say, including his questions about UFO information.
+- [Downloads](https://uapdate.com/stories/downloads/) (updated 2026-12-11): Reports from people who say ideas, images or information were placed in their minds by an apparent non-human intelligence.
+- [Canada and the Five Eyes materials claim](https://uapdate.com/stories/five-eyes-materials/) (updated 2026-12-07): Former Canadian MP Larry Maguire's 2023 letter alleging that Canada holds recovered UAP material and takes part in a Five Eyes recovery program, which Canada's defence department denied.
 
 ## Latest podcast episodes
 - [Filmmaker Darcy Weir on why he calls the Nazca mummies a hoax, the 1989 Blaha shuttle recording and the 2023 Las Vegas backyard case](https://uapdate.com/episodes/weir/) (Weaponized, 2026-12-22): A documentary maker and the hosts sort hoaxes from open questions: the Nazca mummies, a 1989 shuttle tape and Las Vegas.

@@ -1,0 +1,39 @@
+name: Social drafts
+
+# Writes at most one social post a day from the site's own data (social/generate.py):
+# a running story picked up by another show, a dated claim check-in, or a records brief.
+# Drafts go to social/queue.json with a picture in assets/cards/post-<id>.png.
+# Nothing is posted from here.
+on:
+  schedule:
+    - cron: "40 13 * * *"   # daily, about 8:40 a.m. Eastern, after the morning check
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social-drafts
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - name: Draft today's post
+        run: TODAY=$(TZ=America/New_York date +%F) python social/generate.py
+      - name: Save the draft
+        run: |
+          git config user.name "uapdate-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add social/queue.json assets/cards/ 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Social draft: $(TZ=America/New_York date +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
