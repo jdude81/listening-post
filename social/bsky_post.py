@@ -87,7 +87,8 @@ def main():
     mode = cfg.get("mode", "off")
     if mode == "off" and not preview:
         print("Bluesky posting is off (social/config.json)."); return
-    state = load(STATE_PATH, {"posted": [], "skipped": []})
+    state = load(STATE_PATH, {"posted": [], "skipped": [], "errors": []})
+    state.setdefault("errors", [])
     now = now_et(); today = now.date().isoformat(); stamp = now.isoformat(timespec="seconds")
     used = sum(1 for p in state["posted"] if p["day"] == today)
     if used >= cfg.get("max_per_day", 1):
@@ -119,6 +120,8 @@ def main():
         session = _call("com.atproto.server.createSession", {"identifier": handle, "password": pw})
         uri = post(text, link, d["card"], session)
     except RuntimeError as err:
+        # kept in the state file too, since the workflow log is not always at hand
+        record(state, STATE_PATH, "errors", {"id": d["id"], "at": stamp, "error": str(err)[:300]}, cap=50)
         sys.exit(f"Bluesky post failed: {err}")
     record(state, STATE_PATH, "posted", {"id": d["id"], "day": today, "at": stamp, "uri": uri})
     print(f"Posted: https://bsky.app/profile/{handle}/post/{uri.rsplit('/', 1)[-1]}")
