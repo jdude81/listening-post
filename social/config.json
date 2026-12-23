@@ -1,6 +1,6 @@
 {
  "x": {
-  "mode": "off",
+  "mode": "live",
   "max_per_day": 1
  },
  "bluesky": {
