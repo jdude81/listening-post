@@ -15,18 +15,21 @@ social/config.json, block "x":
   "mode": "off" | "dry_run" (check and record in social/x_state.json, post nothing) | "live".
   "max_per_day": the most posts per day.
 
-Live mode needs four repository secrets from the X Developer Console (an app with Read and
-write permission, set before generating the access token): X_API_KEY, X_API_SECRET,
-X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET. Standard library only.
+Live mode signs in with OAuth 2.0 (X apps made on or after Dec 1, 2026 can't use OAuth 1.0a)
+and needs three repository secrets, all printed by the one-time sign-in script social/x_auth.py:
+X_CLIENT_ID, X_REFRESH_TOKEN and X_TOKEN_KEY. The renewed sign-in is kept encrypted in
+social/x_token.enc. Standard library plus the openssl command.
 """
-import base64, hashlib, hmac, json, os, secrets, sys, time, urllib.error, urllib.request, uuid
-from urllib.parse import quote
+import hashlib, json, os, sys, urllib.error, urllib.request, uuid
+from urllib.parse import urlencode
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from post_common import HERE, ROOT, check, config, load, next_draft, now_et, record, split  # noqa: E402
 
 STATE_PATH = os.path.join(HERE, "x_state.json")
 TWEETS, MEDIA = "https://api.x.com/2/tweets", "https://api.x.com/2/media/upload"
+TOKEN = "https://api.x.com/2/oauth2/token"
+TOKEN_PATH = os.path.join(HERE, "x_token.enc")
 LIMIT = 280
 
 
@@ -49,26 +52,62 @@ def x_text(draft_text, kind=""):
     return lead + tail
 
 
-# ---------- X API (OAuth 1.0a user context) ----------
+# ---------- X API (OAuth 2.0 user context) ----------
+# X apps made on or after Dec 1, 2026 can't use OAuth 1.0a. The one-time sign-in (social/x_auth.py,
+# run on James's computer) gives a refresh token. Every use of a refresh token returns a new one
+# and ends the old, so the newest is kept encrypted in social/x_token.enc (openssl AES-256, key in
+# the X_TOKEN_KEY secret) and committed by the workflow. When the X_REFRESH_TOKEN secret is
+# replaced (a fresh sign-in), the file is ignored and the secret is used again.
 
-def _pct(s):
-    return quote(str(s), safe="~")
-
-
-def oauth_header(method, url, keys):
-    params = {"oauth_consumer_key": keys["X_API_KEY"], "oauth_nonce": secrets.token_hex(16),
-              "oauth_signature_method": "HMAC-SHA1", "oauth_timestamp": str(int(time.time())),
-              "oauth_token": keys["X_ACCESS_TOKEN"], "oauth_version": "1.0"}
-    # JSON and multipart bodies are not part of the signature; only the oauth_ parameters are.
-    base = "&".join([method, _pct(url), _pct("&".join(f"{_pct(k)}={_pct(v)}" for k, v in sorted(params.items())))])
-    signing_key = f"{_pct(keys['X_API_SECRET'])}&{_pct(keys['X_ACCESS_TOKEN_SECRET'])}"
-    params["oauth_signature"] = base64.b64encode(hmac.new(signing_key.encode(), base.encode(), hashlib.sha1).digest()).decode()
-    return "OAuth " + ", ".join(f'{_pct(k)}="{_pct(v)}"' for k, v in sorted(params.items()))
+def _seed(tok):
+    return hashlib.sha256(tok.encode()).hexdigest()[:16]
 
 
-def _send(url, body, ctype, keys):
+def _openssl(args, data, key):
+    import subprocess
+    r = subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-a", "-A", *args, "-pass", "env:X_TOKEN_KEY"],
+                       input=data, capture_output=True, env={**os.environ, "X_TOKEN_KEY": key})
+    if r.returncode:
+        raise RuntimeError(f"openssl failed: {r.stderr.decode(errors='replace')[:200]}")
+    return r.stdout
+
+
+def current_refresh_token(secret_tok, key):
+    if os.path.exists(TOKEN_PATH):
+        try:
+            saved = json.loads(_openssl(["-d"], open(TOKEN_PATH, "rb").read(), key))
+            if saved.get("seed") == _seed(secret_tok):
+                return saved["token"]
+        except (RuntimeError, ValueError, KeyError):
+            print("Couldn't read the saved X sign-in; using the X_REFRESH_TOKEN secret.")
+    return secret_tok
+
+
+def save_refresh_token(tok, secret_tok, key):
+    with open(TOKEN_PATH, "wb") as f:
+        f.write(_openssl(["-salt"], json.dumps({"seed": _seed(secret_tok), "token": tok}).encode(), key) + b"\n")
+
+
+def access_token(client_id, secret_tok, key):
+    """Trade the newest refresh token for a two-hour access token, and keep the new refresh token."""
+    body = urlencode({"grant_type": "refresh_token", "refresh_token": current_refresh_token(secret_tok, key),
+                      "client_id": client_id}).encode()
+    req = urllib.request.Request(TOKEN, data=body, method="POST")
+    req.add_header("Content-Type", "application/x-www-form-urlencoded")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            tok = json.loads(r.read())
+    except urllib.error.HTTPError as err:
+        raise RuntimeError(f"sign-in refresh: {err.code} {err.read().decode(errors='replace')[:300]} "
+                           "(if this repeats, run social/x_auth.py again and replace X_REFRESH_TOKEN)") from None
+    if tok.get("refresh_token"):
+        save_refresh_token(tok["refresh_token"], secret_tok, key)  # saved before posting, so it is never lost
+    return tok["access_token"]
+
+
+def _send(url, body, ctype, token):
     req = urllib.request.Request(url, method="POST", data=body)
-    req.add_header("Authorization", oauth_header("POST", url, keys))
+    req.add_header("Authorization", f"Bearer {token}")
     req.add_header("Content-Type", ctype)
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -77,19 +116,19 @@ def _send(url, body, ctype, keys):
         raise RuntimeError(f"{err.code} {err.read().decode(errors='replace')[:500]}") from None
 
 
-def upload_picture(path, keys):
+def upload_picture(path, token):
     b = uuid.uuid4().hex
     body = (f"--{b}\r\nContent-Disposition: form-data; name=\"media_category\"\r\n\r\ntweet_image\r\n"
             f"--{b}\r\nContent-Disposition: form-data; name=\"media\"; filename=\"card.png\"\r\nContent-Type: image/png\r\n\r\n").encode()
     body += open(path, "rb").read() + f"\r\n--{b}--\r\n".encode()
-    return _send(MEDIA, body, f"multipart/form-data; boundary={b}", keys)["data"]["id"]
+    return _send(MEDIA, body, f"multipart/form-data; boundary={b}", token)["data"]["id"]
 
 
-def post(text, keys, media_id=None):
+def post(text, token, media_id=None):
     payload = {"text": text}
     if media_id:
         payload["media"] = {"media_ids": [media_id]}
-    return _send(TWEETS, json.dumps(payload).encode(), "application/json", keys)["data"]["id"]
+    return _send(TWEETS, json.dumps(payload).encode(), "application/json", token)["data"]["id"]
 
 
 def main():
@@ -121,16 +160,20 @@ def main():
         record(state, STATE_PATH, "skipped", {"id": d["id"], "day": today, "at": stamp, "why": ["dry run: passed, not posted"]})
         print("Dry run: nothing was posted."); return
 
-    keys = {k: os.environ.get(k, "").strip() for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET")}
-    missing = [k for k, v in keys.items() if not v]
+    env = {k: os.environ.get(k, "").strip() for k in ("X_CLIENT_ID", "X_REFRESH_TOKEN", "X_TOKEN_KEY")}
+    missing = [k for k, v in env.items() if not v]
     if missing:
         sys.exit(f"Missing repository secrets: {', '.join(missing)}")
     try:
-        media_id = upload_picture(os.path.join(ROOT, d["card"]), keys)
+        token = access_token(env["X_CLIENT_ID"], env["X_REFRESH_TOKEN"], env["X_TOKEN_KEY"])
+    except RuntimeError as err:
+        sys.exit(f"X sign-in failed: {err}")
+    try:
+        media_id = upload_picture(os.path.join(ROOT, d["card"]), token)
     except RuntimeError as err:
         sys.exit(f"Picture upload failed, so nothing was posted: {err}")  # a bare text post says too little
     try:
-        tid = post(text, keys, media_id)
+        tid = post(text, token, media_id)
     except RuntimeError as err:
         sys.exit(f"X post failed: {err}")
     record(state, STATE_PATH, "posted", {"id": d["id"], "day": today, "at": stamp, "x": tid})
