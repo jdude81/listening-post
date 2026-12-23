@@ -3,8 +3,9 @@ name: Social posts
 # Writes at most one social post a day from the site's own data (social/generate.py):
 # a running story picked up by another show, a dated claim check-in, or a records brief.
 # Drafts go to social/queue.json with a picture in assets/cards/post-<id>.png.
-# Then social/x_post.py checks the draft automatically and, only when social/config.json has
-# "x": {"mode": "live"}, posts it to X. Results are kept in social/x_state.json.
+# Then social/x_post.py (X, picture and no link) and social/bsky_post.py (Bluesky, with a link
+# card) check the draft automatically and post it only where social/config.json says "live".
+# Results are kept in social/x_state.json and social/bsky_state.json.
 on:
   schedule:
     - cron: "40 13 * * *"   # daily, about 8:40 a.m. Eastern, after the morning check
@@ -36,12 +37,18 @@ jobs:
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
         run: python social/x_post.py
+      - name: Check and post to Bluesky
+        if: always()
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: python social/bsky_post.py
       - name: Save the draft and what went out
         if: always()
         run: |
           git config user.name "uapdate-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add social/queue.json social/x_state.json assets/cards/ 2>/dev/null || true
+          git add social/queue.json social/x_state.json social/bsky_state.json assets/cards/ 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "Social post: $(TZ=America/New_York date +%F)"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
