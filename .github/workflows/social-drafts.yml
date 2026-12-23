@@ -35,10 +35,9 @@ jobs:
         run: TODAY=$(TZ=America/New_York date +%F) python social/generate.py
       - name: Check and post to X
         env:
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          X_TOKEN_KEY: ${{ secrets.X_TOKEN_KEY }}
         run: python social/x_post.py
       - name: Check and post to Bluesky
         if: always()
@@ -51,7 +50,7 @@ jobs:
         run: |
           git config user.name "uapdate-bot"
           git config user.email "actions@users.noreply.github.com"
-          for f in social/queue.json social/x_state.json social/bsky_state.json assets/cards; do [ -e "$f" ] && git add "$f"; done
+          for f in social/queue.json social/x_state.json social/bsky_state.json social/x_token.enc assets/cards; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet && exit 0
           git commit -m "Social post: $(TZ=America/New_York date +%F)"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
