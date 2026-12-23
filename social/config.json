@@ -1,0 +1,6 @@
+{
+ "x": {
+  "mode": "dry_run",
+  "max_per_day": 1
+ }
+}
