@@ -86,5 +86,9 @@
  "retrievals": {
   "n": "Crash retrievals",
   "d": "Claims that governments or contractors recovered craft of unknown or non-human origin, and where the material went."
+ },
+ "hoaxes": {
+  "n": "Hoaxes and disinformation",
+  "d": "Cases shown or alleged to be hoaxes, and claims that false stories are spread on purpose to muddy the UFO subject."
  }
 }
