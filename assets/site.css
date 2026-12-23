@@ -182,3 +182,8 @@ a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-
 .faq{max-width:68ch}.faq h3{font-size:19px;margin:18px 0 4px}.faq p{margin:0}
 .xsrc{padding-left:20px;font-size:15px;max-width:68ch}.xsrc li{margin-bottom:6px}
 .xstart{font-size:15px;font-weight:600;margin:10px 0 0}
+
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px;font-size:14px}
+.share span{color:var(--mute);font-weight:600;margin-right:2px}
+.share a{font-weight:600;color:var(--ink);text-decoration:none;border:1.5px solid var(--rule);background:var(--card);border-radius:18px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
+.share a:hover{border-color:var(--v);color:var(--v)}

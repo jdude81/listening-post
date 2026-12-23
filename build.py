@@ -4,7 +4,7 @@
 Run from the repo root after changing either data file:  python3 build.py
 Writes index.html, episodes/<slug>/, news/<id>/, shows/, topics/, about/, 404.html, sitemap.xml,
 feed.xml, robots.txt, llms.txt and (when site.json names a domain) CNAME.
-Standard library only.
+Standard library only, except share cards (social/cards.py), which need Pillow and are skipped without it.
 """
 import json, os, shutil, datetime
 from html import escape as _esc
@@ -137,6 +137,20 @@ def news_item(n, P, eps=True, solo=False):
 # Evergreen pages on the big recurring stories (data/explainers.json). Each one names the topics (t) and
 # threads (th) it covers; the pages pull in matching news briefs and podcast episodes automatically.
 EX = json.load(open("data/explainers.json", encoding="utf-8")) if os.path.exists("data/explainers.json") else {}
+
+# share cards: the picture a link shows on X, Bluesky, Facebook and in messages (social/cards.py)
+from social.cards import make_cards
+CARDS = make_cards(NW, EX, KD)
+def share(url, title, P=""):
+    """Share links for a page: no scripts or trackers, just each network's own share address."""
+    u, t = quote(url, safe=""), quote(title, safe="")
+    links = [("X", f"https://x.com/intent/post?text={t}&url={u}"),
+             ("Bluesky", f"https://bsky.app/intent/compose?text={quote(title + ' ' + url, safe='')}"),
+             ("Reddit", f"https://www.reddit.com/submit?url={u}&title={t}"),
+             ("Facebook", f"https://www.facebook.com/sharer/sharer.php?u={u}")]
+    return ('<div class="share"><span>Share:</span>' + "".join(f'<a href="{esc(h)}" target="_blank" rel="noopener">{n}</a>' for n, h in links)
+            + '</div>')
+def card_url(name): return f"{SITE}/assets/cards/{name}.png" if name in CARDS else None
 def xd(d):
     """Explainer timeline dates may be YYYY, YYYY-MM or YYYY-MM-DD."""
     if len(d) == 4: return d
@@ -231,6 +245,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
     cur = ' aria-current="page"'
     navs = [("", "Home", "home"), ("news/", "News", "news"), ("podcasts/", "Podcasts", "podcasts"), ("topics/", "Trending", "topics"), ("explainers/", "Explainers", "explainers"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
+    og_image = og_image or card_url("site")
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
     if jsonld:
@@ -508,11 +523,11 @@ for i, n in enumerate(NW):
     more = [m for m in NW if m is not n and set(m.get("th", [])) & set(n.get("th", []))][:4] or [m for m in NW if m is not n][:4]
     ml = "".join(f'<li><a href="{P}news/{m["id"]}/">{esc(m["h"])}</a> <span class="meta">{fd(m["d"])}</span></li>' for m in more)
     ths = "".join(f'<li>{esc(TH[t]["n"])}</li>' for t in n.get("th", []))
-    body = (f'<section class="pg"><p class="meta"><a href="{P}news/">UAP news</a></p>{news_item(n, P, solo=True)}'
+    body = (f'<section class="pg"><p class="meta"><a href="{P}news/">UAP news</a></p>{news_item(n, P, solo=True)}{share(f"{SITE}/news/{n['id']}/", n["h"])}'
             + (f'<h2>Part of these running stories</h2><ul>{ths}</ul>' if ths else "")
             + (f'<h2>Background</h2><ul>' + "".join(f'<li><a href="{P}explainers/{k}/">{esc(EX[k]["n"])}</a></li>' for k in ex_for(n.get("t", []), n.get("th", []))[:3]) + '</ul>' if ex_for(n.get("t", []), n.get("th", [])) else "")
             + (f'<h2>More news</h2><ul>{ml}</ul>' if ml else "") + '</section>')
-    page(f"news/{n['id']}/", f"{n['h']} | {NAME}", short(n["x"]), body, "news", P, og_type="article", jsonld=news_ld(n))
+    page(f"news/{n['id']}/", f"{n['h']} | {NAME}", short(n["x"]), body, "news", P, og_image=card_url(f"news-{n['id']}"), og_type="article", jsonld=news_ld(n))
 
 # ---------- explainers ----------
 P = "../"
@@ -547,7 +562,7 @@ for k, v in EX.items():
     body = (f'<article class="ep xp"><div><div class="crumb"><a href="{P}explainers/">Explainers</a></div><div class="kick">Explainer</div><h1>{esc(v["n"])}</h1>'
             f'<div class="orig">Updated {fd(v["u"])} · {plural(len(v["src"]), "source")}</div>'
             f'<section class="kt"><h2>{esc(v["q"])}</h2><p>{esc(v["dk"])}</p></section>'
-            f'{secs}{tl}{pods}{news_html}{faq}{srcs}'
+            f'{share(f"{SITE}/explainers/{k}/", v["n"])}{secs}{tl}{pods}{news_html}{faq}{srcs}'
             f'<p class="src">Written in our own words from the sources listed. Claims are attributed to the people who made them and are unverified unless an official record confirms them. {esc(NOTE)}</p></div>'
             f'<aside>{aside}</aside></article>')
     ld = {"@context": "https://schema.org", "@graph": [
@@ -555,7 +570,7 @@ for k, v in EX.items():
          "dateModified": v["u"], "author": {"@type": "Organization", "name": NAME, "url": SITE + "/"},
          "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"}, "citation": [x["u"] for x in v["src"]]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in v["faq"]]}]}
-    page(f"explainers/{k}/", f"{v['n']} | {NAME}", short(v["dk"]), body, "explainers", P, og_type="article", jsonld=ld)
+    page(f"explainers/{k}/", f"{v['n']} | {NAME}", short(v["dk"]), body, "explainers", P, og_image=card_url(f"ex-{k}"), og_type="article", jsonld=ld)
 
 # ---------- about, 404 ----------
 P = "../"
