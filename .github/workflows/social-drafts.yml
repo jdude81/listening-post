@@ -9,6 +9,9 @@ name: Social posts
 on:
   schedule:
     - cron: "40 13 * * *"   # daily, about 8:40 a.m. Eastern, after the morning check
+  push:
+    branches: [main]
+    paths: [social/config.json]   # switching a network on posts that day's draft right away
   workflow_dispatch:
 
 permissions:

@@ -1,10 +1,10 @@
 {
  "x": {
-  "mode": "dry_run",
+  "mode": "off",
   "max_per_day": 1
  },
  "bluesky": {
-  "mode": "dry_run",
+  "mode": "live",
   "max_per_day": 1,
   "hashtags": "#UAP #UFO"
  }
