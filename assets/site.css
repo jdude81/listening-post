@@ -133,7 +133,7 @@ a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-
 .pg .nlist{max-width:72ch}
 .ni:target{border-color:var(--v);box-shadow:0 0 0 3px var(--vbg)}
 /* homepage: news + podcasts */
-.hero{padding:10px 0 22px;border-bottom:2px solid var(--ink);margin-bottom:24px}
+.hero{padding:4px 0 14px;border-bottom:2px solid var(--ink);margin-bottom:24px}
 .hero h1{font-size:clamp(32px,4.6vw,54px);margin:4px 0 10px;max-width:20ch;line-height:1.05}
 .hero p{font-size:18px;max-width:60ch;margin:0 0 14px}
 .hstat{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute)}.hstat b{color:var(--ink);font-size:17px}

@@ -21,7 +21,7 @@ GSV = CFG.get("google_site_verification", "")
 BD_USER = "uapdate"  # Buttondown username for the email signup form; empty hides the form
 BD_TAGS = False  # True shows Daily/Weekly checkboxes (Buttondown tags need a paid plan; set the tags in newsletter/config.json too)
 NAME = "UAPdate"
-TAGLINE = "UFO and UAP news and podcasts, made simple"
+TAGLINE = "UFOs and UAP, made simple"
 NOTE = (f"{NAME} is independent. News briefs and summaries are our own and do not imply sponsorship or "
         "endorsement by any show. Claims are the speakers' own; we report who said what, and link to the original.")
 
@@ -335,8 +335,7 @@ xo_html = (f'<section class="xos"><div class="colh"><h2>Where the news meets the
            f'<div class="xol">{"".join(xo_card(k, P) for k in XO)}</div></section>') if XO else ""
 xhome = (f'<section class="more"><div class="colh"><h2>The big stories, explained</h2><a href="explainers/">All explainers</a></div><div class="list">'
          + "".join(f'<a class="card" href="explainers/{k}/" style="padding:18px;gap:6px"><h3>{esc(v["s"])}</h3><p>{esc(v["q"])}</p></a>' for k, v in EX.items()) + '</div></section>') if EX else ""
-home = f"""<section class="hero"><h1>UFOs and UAP, made simple</h1>
-<p>Every day we read the news and listen to the shows, then tell you what actually happened, who said what, and where to go for more.</p>
+home = f"""<section class="hero"><h1 class="vh">{NAME}: {TAGLINE}</h1>
 <div class="hstat"><span><b>{len(NW)}</b> news stories</span><span><b>{len(EP)}</b> podcast episodes summarized</span><span><b>{hours} hrs</b> of listening, condensed</span><span><b>{len(SH)}</b> shows</span></div></section>
 <section class="split">{news_col}{pod_col}</section>
 {xo_html}
