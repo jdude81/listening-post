@@ -130,7 +130,7 @@ def news_item(n, P, eps=True, solo=False):
         if seen:
             rel = ('<div class="nrel">Discussed on: ' + ", ".join(
                 f'<a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}, {fd(e["d"])}</a>' for e in seen) + "</div>")
-    hero = art("news-" + n["id"], P, "nhero", eager=True) if solo else ""
+    hero = pic(n, P, "nhero", eager=True, link=True) if solo else ""
     return (f'<article class="ni{" solo" if solo else ""}" id="{esc(n["id"])}">{hero}<div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div>'
             + (f'<h1>{esc(n["h"])}</h1>' if solo else f'<h3><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></h3>') + f'<p>{esc(n["x"])}</p><div class="nsrc">Source: {srcs}</div>{rel}</article>')
 
@@ -148,11 +148,27 @@ for n in NW: open(f"assets/art/news-{n['id']}.svg", "w", encoding="utf-8").write
 for k, v in EX.items(): open(f"assets/art/ex-{k}.svg", "w", encoding="utf-8").write(draw_art(k, v.get("k", EXK.get(k, "sightings"))))
 def art(name, P, cls="art", eager=False):
     return f'<img class="{cls}" src="{P}assets/art/{name}.svg" alt="" width="640" height="360"{"" if eager else " loading=\"lazy\""}>'
+# outlet preview images (data/news_images.json, filled by .github/scripts/news_images.py in GitHub Actions).
+# Shown from the outlet's own server, credited, with our drawn picture as the fallback. An image URL that
+# several briefs share is an outlet's default logo, not a story picture, so it is skipped.
+NI = json.load(open("data/news_images.json", encoding="utf-8")) if os.path.exists("data/news_images.json") else {}
+_niu = [v["u"] for v in NI.values() if v.get("u")]
+NI = {k: v for k, v in NI.items() if v.get("u", "").startswith("https://") and _niu.count(v["u"]) < 3}
+def pic(n, P, cls="art", eager=False, link=False):
+    """A brief's picture: the outlet's image with a credit when we have one, else our drawn art."""
+    im = NI.get(n["id"])
+    if not im: return art("news-" + n["id"], P, cls, eager)
+    fb = f"{P}assets/art/news-{n['id']}.svg"
+    by = esc(im["by"])
+    cr = f'<a href="{esc(im["src"])}" rel="noopener">Image: {by}</a>' if link else f"Image: {by}"
+    return (f'<span class="pic {cls}"><img class="{cls}" src="{esc(im["u"])}" alt="" width="640" height="360" referrerpolicy="no-referrer"'
+            f'{"" if eager else " loading=\"lazy\""} onerror="this.onerror=null;this.src=\'{fb}\';this.nextElementSibling.remove()">'
+            f'<span class="cr">{cr}</span></span>')
 def news_card(n, P):
     """A news brief as a picture card: art, kind and date, headline, a one-line teaser and the source."""
     u = f'{P}news/{n["id"]}/'
     srcs = " · ".join(esc(x["n"]) for x in n["src"])
-    return (f'<article class="card nc" id="{esc(n["id"])}"><a class="cv" href="{u}" tabindex="-1" aria-hidden="true">{art("news-" + n["id"], P)}</a><div class="in">'
+    return (f'<article class="card nc" id="{esc(n["id"])}"><a class="cv" href="{u}" tabindex="-1" aria-hidden="true">{pic(n, P)}</a><div class="in">'
             f'<div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><h3><a href="{u}">{esc(n["h"])}</a></h3>'
             f'<p>{esc(short(n["x"], 120))}</p><div class="meta">{srcs}</div></div></article>')
 def news_grid(lst, P): return '<div class="list ngrid">' + "".join(news_card(n, P) for n in lst) + "</div>"
@@ -328,7 +344,7 @@ for d in ("episodes", "shows", "topics", "guests", "threads", "news", "podcasts"
 # ---------- home ----------
 L = EP[0]; P = ""
 def hl_news(n, P):
-    return (f'<li><a class="tn" href="{P}news/{n["id"]}/" tabindex="-1" aria-hidden="true">{art("news-" + n["id"], P)}</a>'
+    return (f'<li><a class="tn" href="{P}news/{n["id"]}/" tabindex="-1" aria-hidden="true">{pic(n, P)}</a>'
             f'<div><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></div></li>')
 def hl_ep(e, P):
     return f'<li><div class="nk" style="color:{SH[e["sh"]]["c"]}">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div><a href="{P}episodes/{e["s"]}/">{esc(e["h"])}</a></li>'
@@ -345,7 +361,7 @@ def xo_card(k, P):
             f'<div><div class="xl">In the news</div><ul>{nl}</ul></div><div><div class="xl">On the podcasts</div><ul>{el}</ul></div></div></article>')
 TN = NW[0] if NW else None
 news_col = (f'<div class="col"><div class="colh"><h2>The news</h2><a href="news/">All news</a></div>'
-            f'<article class="nbig"><a href="news/{TN["id"]}/" tabindex="-1" aria-hidden="true">{art("news-" + TN["id"], P, eager=True)}</a>'
+            f'<article class="nbig"><a href="news/{TN["id"]}/" tabindex="-1" aria-hidden="true">{pic(TN, P, eager=True)}</a>'
             f'<div class="nk">{KD[TN["k"]]} · {fd(TN["d"])}</div><h3><a href="news/{TN["id"]}/">{esc(TN["h"])}</a></h3><p>{esc(short(TN["x"], 170))}</p>'
             f'<div class="nsrc">Source: ' + " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in TN["src"]) + '</div></article>'
             f'<ul class="hl hlt">{"".join(hl_news(n, P) for n in NW[1:5])}</ul></div>') if TN else ""

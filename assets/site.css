@@ -212,3 +212,10 @@ a.card:hover,.nc:hover{border-color:var(--v)}
 .ni.solo .nhero{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;margin:4px 0 18px}
 .ni.solo p{font-size:17px;line-height:1.65}
 @media(max-width:520px){.hlt li{grid-template-columns:88px minmax(0,1fr);gap:12px}}
+/* outlet preview images: credited overlay, drawn art as fallback */
+.pic{position:relative;display:block;overflow:hidden}
+.pic>img{margin:0!important;border-radius:inherit!important;object-fit:cover}
+.nbig .pic{border-radius:8px;margin-bottom:12px}
+.pic .cr{position:absolute;right:6px;bottom:6px;font:600 11px/1.3 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.62);padding:2px 8px;border-radius:10px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pic .cr a{color:#fff}
+.tn .pic{border-radius:6px}.tn .pic .cr{font-size:9px;right:3px;bottom:3px;padding:0 4px}
