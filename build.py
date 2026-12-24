@@ -155,7 +155,10 @@ NI = json.load(open("data/news_images.json", encoding="utf-8")) if os.path.exist
 _niu = [v["u"] for v in NI.values() if v.get("u")]
 NI = {k: v for k, v in NI.items() if v.get("u", "").startswith("https://") and _niu.count(v["u"]) < 3}
 def pic(n, P, cls="art", eager=False, link=False):
-    """A brief's picture: the outlet's image with a credit when we have one, else our drawn art."""
+    """A brief's picture: our AI illustration if made, else the outlet's image with a credit, else our drawn art."""
+    if os.path.exists(f"assets/illos/news-{n['id']}.jpg"):
+        return (f'<span class="pic {cls}"><img class="{cls}" src="{P}assets/illos/news-{n["id"]}.jpg" alt="" width="1280" height="720"'
+                f'{"" if eager else " loading=\"lazy\""}><span class="cr">AI illustration</span></span>')
     im = NI.get(n["id"])
     if not im: return art("news-" + n["id"], P, cls, eager)
     fb = f"{P}assets/art/news-{n['id']}.svg"
