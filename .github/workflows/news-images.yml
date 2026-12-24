@@ -6,7 +6,7 @@ name: News images
 on:
   push:
     branches: [main]
-    paths: [data/news.json]
+    paths: [data/news.json, .github/scripts/news_images.py, .github/workflows/news-images.yml]
   schedule:
     - cron: "35 13 * * *"   # 8:35 a.m. Eastern
   workflow_dispatch:
