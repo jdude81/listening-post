@@ -130,51 +130,13 @@ def news_item(n, P, eps=True, solo=False):
         if seen:
             rel = ('<div class="nrel">Discussed on: ' + ", ".join(
                 f'<a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}, {fd(e["d"])}</a>' for e in seen) + "</div>")
-    hero = pic(n, P, "nhero", eager=True, link=True) if solo else ""
-    return (f'<article class="ni{" solo" if solo else ""}" id="{esc(n["id"])}">{hero}<div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div>'
+    return (f'<article class="ni" id="{esc(n["id"])}"><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div>'
             + (f'<h1>{esc(n["h"])}</h1>' if solo else f'<h3><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></h3>') + f'<p>{esc(n["x"])}</p><div class="nsrc">Source: {srcs}</div>{rel}</article>')
 
 # ---------- explainers ----------
 # Evergreen pages on the big recurring stories (data/explainers.json). Each one names the topics (t) and
 # threads (th) it covers; the pages pull in matching news briefs and podcast episodes automatically.
 EX = json.load(open("data/explainers.json", encoding="utf-8")) if os.path.exists("data/explainers.json") else {}
-
-# cover art: a drawn picture for each news brief and explainer (artwork.py), written to assets/art/
-from artwork import draw_art
-EXK = {"uap-disclosure-act": "congress", "aaro": "records", "david-grusch": "claims", "crash-retrievals": "claims",
-       "nimitz-tic-tac": "sightings", "navy-ufo-videos": "sightings"}  # an explainer's "k" in explainers.json wins
-shutil.rmtree("assets/art", ignore_errors=True); os.makedirs("assets/art")
-for n in NW: open(f"assets/art/news-{n['id']}.svg", "w", encoding="utf-8").write(draw_art(n["id"], n["k"]))
-for k, v in EX.items(): open(f"assets/art/ex-{k}.svg", "w", encoding="utf-8").write(draw_art(k, v.get("k", EXK.get(k, "sightings"))))
-def art(name, P, cls="art", eager=False):
-    return f'<img class="{cls}" src="{P}assets/art/{name}.svg" alt="" width="640" height="360"{"" if eager else " loading=\"lazy\""}>'
-# outlet preview images (data/news_images.json, filled by .github/scripts/news_images.py in GitHub Actions).
-# Shown from the outlet's own server, credited, with our drawn picture as the fallback. An image URL that
-# several briefs share is an outlet's default logo, not a story picture, so it is skipped.
-NI = json.load(open("data/news_images.json", encoding="utf-8")) if os.path.exists("data/news_images.json") else {}
-_niu = [v["u"] for v in NI.values() if v.get("u")]
-NI = {k: v for k, v in NI.items() if v.get("u", "").startswith("https://") and _niu.count(v["u"]) < 3}
-def pic(n, P, cls="art", eager=False, link=False):
-    """A brief's picture: our AI illustration if made, else the outlet's image with a credit, else our drawn art."""
-    if os.path.exists(f"assets/illos/news-{n['id']}.jpg"):
-        return (f'<span class="pic {cls}"><img class="{cls}" src="{P}assets/illos/news-{n["id"]}.jpg" alt="" width="1280" height="720"'
-                f'{"" if eager else " loading=\"lazy\""}><span class="cr">AI illustration</span></span>')
-    im = NI.get(n["id"])
-    if not im: return art("news-" + n["id"], P, cls, eager)
-    fb = f"{P}assets/art/news-{n['id']}.svg"
-    by = esc(im["by"])
-    cr = f'<a href="{esc(im["src"])}" rel="noopener">Image: {by}</a>' if link else f"Image: {by}"
-    return (f'<span class="pic {cls}"><img class="{cls}" src="{esc(im["u"])}" alt="" width="640" height="360" referrerpolicy="no-referrer"'
-            f'{"" if eager else " loading=\"lazy\""} onerror="this.onerror=null;this.src=\'{fb}\';this.nextElementSibling.remove()">'
-            f'<span class="cr">{cr}</span></span>')
-def news_card(n, P):
-    """A news brief as a picture card: art, kind and date, headline, a one-line teaser and the source."""
-    u = f'{P}news/{n["id"]}/'
-    srcs = " · ".join(esc(x["n"]) for x in n["src"])
-    return (f'<article class="card nc" id="{esc(n["id"])}"><a class="cv" href="{u}" tabindex="-1" aria-hidden="true">{pic(n, P)}</a><div class="in">'
-            f'<div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><h3><a href="{u}">{esc(n["h"])}</a></h3>'
-            f'<p>{esc(short(n["x"], 120))}</p><div class="meta">{srcs}</div></div></article>')
-def news_grid(lst, P): return '<div class="list ngrid">' + "".join(news_card(n, P) for n in lst) + "</div>"
 
 # share cards: the picture a link shows on X, Bluesky, Facebook and in messages (social/cards.py)
 from social.cards import make_cards
@@ -347,8 +309,7 @@ for d in ("episodes", "shows", "topics", "guests", "threads", "news", "podcasts"
 # ---------- home ----------
 L = EP[0]; P = ""
 def hl_news(n, P):
-    return (f'<li><a class="tn" href="{P}news/{n["id"]}/" tabindex="-1" aria-hidden="true">{pic(n, P)}</a>'
-            f'<div><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></div></li>')
+    return f'<li><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></li>'
 def hl_ep(e, P):
     return f'<li><div class="nk" style="color:{SH[e["sh"]]["c"]}">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div><a href="{P}episodes/{e["s"]}/">{esc(e["h"])}</a></li>'
 # stories that are both in the news and on the podcasts
@@ -360,23 +321,23 @@ def xo_card(k, P):
         if e not in eps: eps.append(e)
     nl = "".join(f'<li><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a> <span class="meta">{fd(n["d"])}</span></li>' for n in ns)
     el = "".join(f'<li><span class="sd" style="background:{SH[e["sh"]]["c"]}"></span><a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}</a> <span class="meta">{fd(e["d"])}</span></li>' for e in eps)
-    return (f'<article class="xo"><h3>{esc(TH[k]["n"])}</h3><p>{esc(short(TH[k]["d"], 90))}</p><div class="xog">'
+    return (f'<article class="xo"><h3>{esc(TH[k]["n"])}</h3><p>{esc(TH[k]["d"])}</p><div class="xog">'
             f'<div><div class="xl">In the news</div><ul>{nl}</ul></div><div><div class="xl">On the podcasts</div><ul>{el}</ul></div></div></article>')
 TN = NW[0] if NW else None
 news_col = (f'<div class="col"><div class="colh"><h2>The news</h2><a href="news/">All news</a></div>'
-            f'<article class="nbig"><a href="news/{TN["id"]}/" tabindex="-1" aria-hidden="true">{pic(TN, P, eager=True)}</a>'
-            f'<div class="nk">{KD[TN["k"]]} · {fd(TN["d"])}</div><h3><a href="news/{TN["id"]}/">{esc(TN["h"])}</a></h3><p>{esc(short(TN["x"], 170))}</p>'
+            f'<article class="ni nbig"><div class="nk">{KD[TN["k"]]} · {fd(TN["d"])}</div><h3><a href="news/{TN["id"]}/">{esc(TN["h"])}</a></h3><p>{esc(TN["x"])}</p>'
             f'<div class="nsrc">Source: ' + " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in TN["src"]) + '</div></article>'
-            f'<ul class="hl hlt">{"".join(hl_news(n, P) for n in NW[1:5])}</ul></div>') if TN else ""
+            f'<ul class="hl">{"".join(hl_news(n, P) for n in NW[1:5])}</ul></div>') if TN else ""
 pod_col = (f'<div class="col"><div class="colh"><h2>The podcasts</h2><a href="podcasts/">All episodes</a></div>'
            f'<a href="episodes/{L["s"]}/" style="display:block;margin-bottom:12px">{cover(L, P)}</a>'
            f'<div class="nk" style="color:{SH[L["sh"]]["c"]}">{esc(SH[L["sh"]]["n"])} · {fd(L["d"])} · {ln(L["m"])}</div>'
            f'<h3 class="ph"><a href="episodes/{L["s"]}/">{esc(L["h"])}</a></h3><p>{esc(L["dk"])}</p>'
            f'<ul class="hl">{"".join(hl_ep(e, P) for e in EP[1:5])}</ul></div>')
 xo_html = (f'<section class="xos"><div class="colh"><h2>Where the news meets the podcasts</h2></div>'
+           f'<p class="meta" style="margin:0 0 12px">Stories that are making news and being discussed on the shows, side by side.</p>'
            f'<div class="xol">{"".join(xo_card(k, P) for k in XO)}</div></section>') if XO else ""
 xhome = (f'<section class="more"><div class="colh"><h2>The big stories, explained</h2><a href="explainers/">All explainers</a></div><div class="list">'
-         + "".join(f'<a class="card" href="explainers/{k}/">{art("ex-" + k, P)}<div class="in"><h3>{esc(v["s"])}</h3><p>{esc(v["q"])}</p></div></a>' for k, v in EX.items()) + '</div></section>') if EX else ""
+         + "".join(f'<a class="card" href="explainers/{k}/" style="padding:18px;gap:6px"><h3>{esc(v["s"])}</h3><p>{esc(v["q"])}</p></a>' for k, v in EX.items()) + '</div></section>') if EX else ""
 home = f"""<h1 class="vh">{NAME}: {TAGLINE}</h1>
 <section class="split">{news_col}{pod_col}</section>
 {xo_html}
@@ -524,7 +485,7 @@ for t in LIVE:
     if l: bits.append(f'discussed in {plural(len(l), "episode")} across {plural(len(shs), "show")}: {esc(", ".join(shs))}')
     meta = "; ".join(bits)
     meta = meta[:1].upper() + meta[1:]
-    news_html = (f'<h2>In the news</h2>{news_grid(nl, P)}' if nl else "")
+    news_html = (f'<h2>In the news</h2><div class="nlist">{"".join(news_item(n, P) for n in nl)}</div>' if nl else "")
     eps_html = (f'<h2>On podcasts</h2>{grid(l, P)}' if l and nl else grid(l, P) if l else "")
     xs = [k for k in EX if t in EX[k].get("t", [])]
     if xs: meta += '<p class="xstart">Start here: ' + " · ".join(f'<a href="{P}explainers/{k}/">{esc(EX[k]["n"])}</a>' for k in xs) + "</p>"
@@ -555,10 +516,10 @@ _days = []
 for n in NW:
     if not _days or _days[-1][0] != n["d"]: _days.append((n["d"], []))
     _days[-1][1].append(n)
-nbody = news_grid(NW, P)
+nbody = "".join(f'<h2 class="nday">{fd(d)}</h2><div class="nlist">{"".join(news_item(n, P) for n in items)}</div>' for d, items in _days)
 page("news/", f"UFO and UAP news, made simple | {NAME}",
      "The day's real UFO and UAP news in plain language: Congress, government records, sightings and claims, each with a link to the original source.",
-     f'<section class="pg"><h1>UAP news</h1><p>What happened, in plain language, with a link to every source.</p>{nbody or "<p>No news yet.</p>"}</section>',
+     f'<section class="pg"><h1>UAP news</h1><p>The real developments, in plain language, with a link to every source. Claims are reported as claims: who said it, and what has and hasn\'t been verified.</p>{nbody or "<p>No news yet.</p>"}</section>',
      "news", P)
 
 # one page per brief, so search engines and AI assistants can find each story
@@ -582,7 +543,7 @@ for i, n in enumerate(NW):
 
 # ---------- explainers ----------
 P = "../"
-xcards = "".join(f'<a class="card" href="{k}/">{art("ex-" + k, P)}<div class="in"><div class="kick">Explainer</div><h3>{esc(v["n"])}</h3><p>{esc(v["q"])}</p><div class="n">Updated {fd(v["u"])}</div></div></a>' for k, v in EX.items())
+xcards = "".join(f'<a class="card" href="{k}/" style="padding:18px;gap:6px"><div class="kick">Explainer</div><h3>{esc(v["n"])}</h3><p>{esc(short(v["dk"], 220))}</p><div class="n">Updated {fd(v["u"])}</div></a>' for k, v in EX.items())
 if EX:
     page("explainers/", f"UFO and UAP explainers: the big stories in plain language | {NAME}",
          "Plain-language guides to the biggest recurring UFO and UAP stories: the UAP Disclosure Act, AARO, David Grusch, crash retrieval claims and more, with sources.",
@@ -601,7 +562,7 @@ for k, v in EX.items():
         pods += f'<div class="cn"><div class="cnh"><b>{story_link(th, P)}</b></div><p>{esc(TH[th]["d"])}</p><ul>{ol}</ul></div>'
     pods = (f'<section class="conns"><h2>What the podcasts say</h2><p class="meta">What hosts and guests on the shows we cover have said about this story, newest first. These are their claims, labeled by how they are sourced.</p>{pods}</section>') if pods else ""
     nl = ex_news(k)[:8]
-    news_html = f'<h2>Latest news</h2>{news_grid(nl, P)}' if nl else ""
+    news_html = f'<h2>Latest news</h2><div class="nlist">{"".join(news_item(n, P, eps=False) for n in nl)}</div>' if nl else ""
     faq = '<section class="faq"><h2>Common questions</h2>' + "".join(f'<h3>{esc(x["q"])}</h3><p>{esc(x["a"])}</p>' for x in v["faq"]) + "</section>"
     srcs = '<h2>Sources</h2><ul class="xsrc">' + "".join(f'<li><a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a></li>' for x in v["src"]) + "</ul>"
     eps = ex_eps(k)[:8]
