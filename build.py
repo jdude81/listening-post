@@ -21,7 +21,7 @@ GSV = CFG.get("google_site_verification", "")
 BD_USER = "uapdate"  # Buttondown username for the email signup form; empty hides the form
 BD_TAGS = False  # True shows Daily/Weekly checkboxes (Buttondown tags need a paid plan; set the tags in newsletter/config.json too)
 NAME = "UAPdate"
-TAGLINE = "UFO and UAP news and podcasts, made simple"
+TAGLINE = "UFOs and UAP, made simple"
 NOTE = (f"{NAME} is independent. News briefs and summaries are our own and do not imply sponsorship or "
         "endorsement by any show. Claims are the speakers' own; we report who said what, and link to the original.")
 
@@ -251,6 +251,9 @@ def signup(P):
             f'<label><input type="checkbox" name="tag" value="weekly" checked> Weekly podcasts</label></fieldset>' if BD_TAGS else "") +
             f'<input type="hidden" name="embed" value="1"></form></section>')
 
+# the logo: three lights in a triangle, beside the "UAPdate" wordmark (UAP + update)
+LOGO = ('<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="9" r="5.2"/><circle cx="8.5" cy="29" r="5.2"/>'
+        '<circle cx="31.5" cy="29" r="5.2"/></svg>')
 def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
@@ -281,10 +284,11 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{P}assets/site.css?v={CSSV}">
+<link rel="icon" href="{P}assets/icon.svg" type="image/svg+xml">
 </head>
 <body>
 <header class="top"><div class="w">
-  <a class="logo" href="{P or './'}">{NAME}<small>{TAGLINE}</small></a>
+  <a class="logo" href="{P or './'}" aria-label="{NAME} home">{LOGO}<span class="lt"><span class="wm">UAP<b>date</b></span><small>{TAGLINE}</small></span></a>
   <nav>{navhtml}</nav>
 </div></header>
 <main id="app" class="w">
@@ -304,7 +308,6 @@ for d in ("episodes", "shows", "topics", "guests", "threads", "news", "podcasts"
 
 # ---------- home ----------
 L = EP[0]; P = ""
-hours = round(sum(e["m"] for e in EP) / 60)
 def hl_news(n, P):
     return f'<li><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></li>'
 def hl_ep(e, P):
@@ -335,9 +338,7 @@ xo_html = (f'<section class="xos"><div class="colh"><h2>Where the news meets the
            f'<div class="xol">{"".join(xo_card(k, P) for k in XO)}</div></section>') if XO else ""
 xhome = (f'<section class="more"><div class="colh"><h2>The big stories, explained</h2><a href="explainers/">All explainers</a></div><div class="list">'
          + "".join(f'<a class="card" href="explainers/{k}/" style="padding:18px;gap:6px"><h3>{esc(v["s"])}</h3><p>{esc(v["q"])}</p></a>' for k, v in EX.items()) + '</div></section>') if EX else ""
-home = f"""<section class="hero"><h1>UFOs and UAP, made simple</h1>
-<p>Every day we read the news and listen to the shows, then tell you what actually happened, who said what, and where to go for more.</p>
-<div class="hstat"><span><b>{len(NW)}</b> news stories</span><span><b>{len(EP)}</b> podcast episodes summarized</span><span><b>{hours} hrs</b> of listening, condensed</span><span><b>{len(SH)}</b> shows</span></div></section>
+home = f"""<h1 class="vh">{NAME}: {TAGLINE}</h1>
 <section class="split">{news_col}{pod_col}</section>
 {xo_html}
 {xhome}
