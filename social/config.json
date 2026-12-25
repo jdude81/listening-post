@@ -7,5 +7,9 @@
   "mode": "live",
   "max_per_day": 1,
   "hashtags": "#UAP #UFO"
- }
+ },
+ "formats": [
+  "checkin",
+  "quote"
+ ]
 }
