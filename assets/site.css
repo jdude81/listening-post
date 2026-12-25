@@ -212,3 +212,7 @@ a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-
 .hl li.hli{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}
 .pic.tn .cr{font-size:9px;right:3px;bottom:3px;padding:0 4px}
 @media(max-width:520px){.hl li.hli{grid-template-columns:88px minmax(0,1fr);gap:12px}}
+/* full-format news briefs: takeaways, quote, connections */
+.nfull p.dek{font-size:19px;line-height:1.4;margin:2px 0 14px;max-width:62ch}
+.nfull .kt li{font-size:16.5px}.nfull .pq p{font:700 clamp(22px,2.6vw,28px)/1.25 Newsreader,Georgia,serif;margin:0 0 8px}
+.nfull .nsrc{margin-top:12px}.nfull .cn p{font-size:16px}

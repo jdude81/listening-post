@@ -116,6 +116,13 @@ for n in NW:
     assert n.get("src") and all(x.get("n") and x.get("u", "").startswith("https://") for x in n["src"]), f"news {n['id']} needs https sources"
     for t in n.get("th", []): assert t in TH, f"unknown thread {t!r} in news {n['id']}"
     for t in n.get("t", []): assert t in TP, f"unknown topic {t!r} in news {n['id']}"
+    # Full-article format (Dec 2026, see NEWS_GUIDE.md): key takeaways (tk), one optional short quote (q)
+    # and connection notes (cn), one per thread. Briefs without tk keep the older one-paragraph layout.
+    if "tk" in n: assert isinstance(n["tk"], list) and 2 <= len(n["tk"]) <= 4 and all(isinstance(x, str) and x for x in n["tk"]), f"news {n['id']}: tk needs 2 to 4 takeaways"
+    if "q" in n: assert isinstance(n["q"], list) and len(n["q"]) == 2 and all(n["q"]) and len(n["q"][0].split()) <= 15, f"news {n['id']}: q is [quote of 15 words or fewer, who said it]"
+    for c in n.get("cn", []):
+        assert c.get("th") in n.get("th", []) and c.get("x"), f"news {n['id']}: each cn entry needs x and a th from the brief's own th list"
+        assert c.get("ev", "secondhand") in EV, f"news {n['id']}: unknown evidence level {c.get('ev')!r}"
 NW.sort(key=lambda n: n["d"], reverse=True)
 def news_on(th): return [n for n in NW if th in n.get("th", [])]
 def topic_news(k): return [n for n in NW if k in n.get("t", [])]
@@ -125,8 +132,33 @@ def illo(n, P, cls="nimg", eager=False):
     if not os.path.exists(f"assets/illos/news-{n['id']}.jpg"): return ""
     return (f'<span class="pic {cls}"><img src="{P}assets/illos/news-{n["id"]}.jpg" alt="" width="1280" height="720"'
             f'{"" if eager else " loading=\"lazy\""}><span class="cr">AI illustration</span></span>')
+def news_conns(n, P):
+    """The Connections section of a full-format brief: for each of its threads, our note on how this story
+    fits, the podcast episodes that discussed that thread and the other briefs on it."""
+    notes = {c["th"]: c for c in n.get("cn", [])}
+    items = ""
+    for k in n.get("th", []):
+        c = notes.get(k, {})
+        eps = sorted(mentions(k), key=lambda p: p[0]["d"], reverse=True)
+        others = [m for m in news_on(k) if m is not n]
+        if not (c or eps or others): continue
+        ol = "".join(f'<li><span class="sd" style="background:{SH[e["sh"]]["c"]}"></span><a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}, {fd(e["d"])}</a>: {esc(oc["x"])}</li>' for e, oc in eps)
+        nl = "".join(f'<li><a href="{P}news/{m["id"]}/">{esc(m["h"])}</a> <span class="meta">{fd(m["d"])}</span></li>' for m in others)
+        items += (f'<div class="cn"><div class="cnh"><b>{story_link(k, P)}</b>{ev_badge(c["ev"]) if c.get("ev") else ""}</div>'
+                  + (f'<p>{esc(c["x"])}</p>' if c else "")
+                  + (f'<div class="also">Discussed on podcasts:</div><ul>{ol}</ul>' if ol else "")
+                  + (f'<div class="also">In the news:</div><ul>{nl}</ul>' if nl else "") + "</div>")
+    if not items: return ""
+    return f'<section class="conns"><h2>Connections</h2><p class="meta">How this story fits with what has come before.</p>{items}</section>'
 def news_item(n, P, eps=True, solo=False):
     srcs = " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in n["src"])
+    if solo and n.get("tk"):
+        q = n.get("q")
+        return (f'<article class="ni nfull" id="{esc(n["id"])}">{illo(n, P, "nhero", eager=True)}<div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div>'
+                f'<h1>{esc(n["h"])}</h1><p class="dek">{esc(n["x"])}</p>'
+                f'<section class="kt"><h2>Key takeaways</h2><ul>' + "".join(f"<li>{esc(x)}</li>" for x in n["tk"]) + "</ul></section>"
+                + (f'<blockquote class="pq"><p>“{esc(q[0])}”</p><cite>{esc(q[1])}</cite></blockquote>' if q else "")
+                + f'<div class="nsrc">Source: {srcs}. Read the full story there.</div>{news_conns(n, P)}</article>')
     rel = ""
     if eps:
         seen = []
@@ -559,7 +591,7 @@ for i, n in enumerate(NW):
     ml = "".join(f'<li><a href="{P}news/{m["id"]}/">{esc(m["h"])}</a> <span class="meta">{fd(m["d"])}</span></li>' for m in more)
     ths = "".join(f'<li>{story_link(t, P)}</li>' for t in n.get("th", []))
     body = (f'<section class="pg"><p class="meta"><a href="{P}news/">UAP news</a></p>{news_item(n, P, solo=True)}{share(f"{SITE}/news/{n['id']}/", n["h"])}{signup(P, "news")}'
-            + (f'<h2>Part of these running stories</h2><ul>{ths}</ul>' if ths else "")
+            + (f'<h2>Part of these running stories</h2><ul>{ths}</ul>' if ths and not n.get("tk") else "")
             + (f'<h2>Background</h2><ul>' + "".join(f'<li><a href="{P}explainers/{k}/">{esc(EX[k]["n"])}</a></li>' for k in ex_for(n.get("t", []), n.get("th", []))[:3]) + '</ul>' if ex_for(n.get("t", []), n.get("th", [])) else "")
             + (f'<h2>More news</h2><ul>{ml}</ul>' if ml else "") + '</section>')
     page(f"news/{n['id']}/", f"{n['h']} | {NAME}", short(n["x"]), body, "news", P, og_image=card_url(f"news-{n['id']}"), og_type="article", jsonld=news_ld(n), foot_sub=False)
