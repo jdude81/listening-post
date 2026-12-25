@@ -90,5 +90,9 @@
  "hoaxes": {
   "n": "Hoaxes and disinformation",
   "d": "Cases shown or alleged to be hoaxes, and claims that false stories are spread on purpose to muddy the UFO subject."
+ },
+ "science": {
+  "n": "Science and data",
+  "d": "Studies, instruments and data-driven efforts to detect and explain UAP."
  }
 }
