@@ -33,7 +33,8 @@ TOKEN_PATH = os.path.join(HERE, "x_token.enc")
 LIMIT = 280
 
 
-TAILS = {"receipts": "What the documents say is in the picture. Sources: link in our bio.",
+TAILS = {"quote": "",  # complete on its own: the quote is the punchline
+         "receipts": "What the documents say is in the picture. Sources: link in our bio.",
          "checkin": "Details in the picture. Link in our bio."}
 TAIL = "Who said what is in the picture. Full timeline and sources: link in our bio."
 
@@ -45,7 +46,8 @@ def x_text(draft_text, kind=""):
     if lead.endswith(":"):
         cut = max(lead.rfind(". "), lead.rfind("\n"))
         lead = lead[:cut + 1].rstrip() if cut > 0 else lead[:-1].rstrip() + "."
-    tail = "\n\n" + TAILS.get(kind, TAIL)
+    tail = TAILS.get(kind, TAIL)
+    tail = "\n\n" + tail if tail else ""
     room = LIMIT - len(tail)
     if len(lead) > room:
         lead = lead[:room - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"

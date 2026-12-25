@@ -1,7 +1,7 @@
 name: Social posts
 
 # Writes at most one social post a day from the site's own data (social/generate.py):
-# a running story picked up by another show, a dated claim check-in, or a records brief.
+# an episode's quote hook (data/episodes.json "hk"), or a dated claim check-in (formats in social/config.json).
 # Drafts go to social/queue.json with a picture in assets/cards/post-<id>.png.
 # Then social/x_post.py (X, picture and no link) and social/bsky_post.py (Bluesky, with a link
 # card) check the draft automatically and post it only where social/config.json says "live".

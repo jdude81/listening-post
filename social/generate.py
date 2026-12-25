@@ -7,10 +7,14 @@
 Run from the repo root. Nothing here posts anything: it only drafts. The posting scripts (x_post.py, bsky_post.py) read
 social/queue.json, and social/config.json's "mode" decides whether they post or only draft.
 
-Formats, best first (see the "UAPdate hands-off growth plan" doc):
+Formats, best first (see the "UAPdate hands-off growth plan" doc). social/config.json's
+"formats" list says which run (default: checkin and quote; James chose the quote style on Dec 25, 2026):
   checkin   A podcast claim carries a follow-up date ("fu": "YYYY-MM-DD" on a claim in
             data/episodes.json, for promises like "answers due within weeks"). On that date,
             post what was said and what the news data shows since.
+  quote     An episode's "hk" (hook): the most specific detail someone gave, a short exact quote
+            as the punchline, and the catch (unverified, unseen, denied). Newest episode first,
+            each episode once. Days with no new hook post nothing.
   cross     A running story picks up a mention on a show that hadn't covered it before:
             post who has said what, with the story page's link.
   receipts  A news brief about government records (kind "records") that the morning check
@@ -32,7 +36,31 @@ SHOWS = {"area52": "Area52", "aa": "American Alchemy", "ted": "Third Eye Drops",
 EV = {"claim": "Unsourced claim", "secondhand": "Secondhand account", "firsthand": "Firsthand account",
       "documents": "Documents cited", "official": "Official record", "disputed": "Disputed"}
 FRESH_DAYS = 7  # a story or brief older than this is no longer news enough to post
+HOOK_DAYS = 45  # an episode older than this is too old for a quote post
 URL_LEN, LIMIT = 23, 280
+BSKY_LIMIT, BSKY_TAGS = 300, 12  # Bluesky's limit, and room for "\n\n#UAP #UFO"
+FORMATS = ("checkin", "quote")
+
+
+def quote_text(hk):
+    """The post's words: the setup, the quote as the punchline, then the catch."""
+    ask = (hk.get("ask", "").strip() + " ") if hk.get("ask") else ""
+    return f"{hk['set'].strip()}\n\n{ask}\u201c{hk['q'].strip()}\u201d\n\n{hk['catch'].strip()}"
+
+
+def hook_problems(hk):
+    """Why a hook can't be posted as written (it is skipped, never cut short)."""
+    why = [f"missing {k}" for k in ("set", "q", "catch") if not str(hk.get(k, "")).strip()]
+    if why:
+        return why
+    if len(hk["q"].split()) > 15:
+        why.append("quote is over 15 words")
+    t = quote_text(hk)
+    if len(t) > LIMIT:
+        why.append(f"too long for X ({len(t)} of {LIMIT})")
+    if len(t) + BSKY_TAGS > BSKY_LIMIT:
+        why.append("too long for Bluesky")
+    return why
 
 
 def load(path, default):
@@ -80,6 +108,17 @@ def candidates(eps, threads, news, review, today):
             rows = [(fd(e["d"]), f"{SHOWS[e['sh']]} · {who}", EV.get(c["ev"], ""), c["x"])] + [(fd(n["d"]), f"In the news: {n['h']}", "", "") for n in later[:2]]
             yield (0, ""), f"checkin-{e['s']}-{k}", "checkin", fit(lead, url), ("Check-in", threads[k]["n"], rows)
 
+    # quote: an episode's hook, newest episode first
+    hook_since = (today - datetime.timedelta(days=HOOK_DAYS)).isoformat()
+    for e in sorted(eps, key=lambda x: x["d"], reverse=True):
+        hk = e.get("hk")
+        if not hk or e["d"] < hook_since or hook_problems(hk):
+            continue
+        who = hk.get("who") or e["g"]
+        rows = [(fd(e["d"]), f"{SHOWS[e['sh']]} · {who}", "", f"{hk['set'].strip()} {hk['catch'].strip()}")]
+        yield ((1, 99999999 - int(e["d"].replace("-", ""))), f"quote-{e['s']}", "quote",
+               f"{quote_text(hk)}\n\n{SITE}/episodes/{e['s']}/", ("In their words", f"\u201c{hk['q'].strip()}\u201d", rows))
+
     # cross: the newest mention of a story comes from a show that hadn't covered it before
     for k, m in mentions.items():
         if k not in story_ok or len(m) < 2:
@@ -93,7 +132,7 @@ def candidates(eps, threads, news, review, today):
         lead = (f"{n_sh} UFO podcasts have now picked up the same story: {story_name(threads[k]['n'])}. "
                 f"Latest: {who} on {SHOWS[e['sh']]} ({fd(e['d'])}). Who said what, and how each claim is sourced:")
         rows = [(fd(x["d"]), f"{SHOWS[x['sh']]} · {oc.get('who') or x['g']}", EV.get(oc["ev"], ""), oc["x"]) for x, oc in reversed(m)]
-        yield (1, f"{9 - len(shows)}{9999 - int(e['d'].replace('-', '')[4:])}"), f"cross-{k}-{e['s']}", "cross", fit(lead, f"{SITE}/stories/{k}/"), ("Same story, different shows", threads[k]["n"], rows)
+        yield (2, f"{9 - len(shows)}{9999 - int(e['d'].replace('-', '')[4:])}"), f"cross-{k}-{e['s']}", "cross", fit(lead, f"{SITE}/stories/{k}/"), ("Same story, different shows", threads[k]["n"], rows)
 
     # receipts: a checked records brief
     ok = set(review.get("ok", []))
@@ -103,7 +142,7 @@ def candidates(eps, threads, news, review, today):
         src = ", ".join(dict.fromkeys(s["n"] for s in n["src"]))
         lead = f"From the records: {n['h']}. What the documents say, and what they don't:"
         rows = [(fd(n["d"]), f"Source: {src}", "", n["x"])]
-        yield (2, ""), f"receipts-{n['id']}", "receipts", fit(lead, f"{SITE}/news/{n['id']}/"), ("The receipts", n["h"], rows)
+        yield (3, ""), f"receipts-{n['id']}", "receipts", fit(lead, f"{SITE}/news/{n['id']}/"), ("The receipts", n["h"], rows)
 
 
 def clip(d, text, font, width, n):
@@ -173,8 +212,12 @@ def main():
     news = sorted(load(os.path.join(ROOT, "data", "news.json"), []), key=lambda n: n["d"], reverse=True)
     review = load(os.path.join(ROOT, "newsletter", "review.json"), {})
     queue = load(QUEUE, {"posts": []})
+    formats = set(load(os.path.join(HERE, "config.json"), {}).get("formats", FORMATS))
+    for e in eps:
+        if e.get("hk") and hook_problems(e["hk"]):
+            print(f"Hook for {e['s']} can't be used: {'; '.join(hook_problems(e['hk']))}")
     done = {p["id"] for p in queue["posts"]}
-    cands = sorted((c for c in candidates(eps, threads, news, review, today) if c[1] not in done), key=lambda c: c[0])
+    cands = sorted((c for c in candidates(eps, threads, news, review, today) if c[1] not in done and c[2] in formats), key=lambda c: c[0])
     if preview:
         for _, pid, kind, text, card in cands:
             print(f"--- {pid} ({kind})\n{text}\n[card: {card[0]} | {card[1]} | {len(card[2])} rows]\n")
