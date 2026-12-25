@@ -119,6 +119,12 @@ for n in NW:
 NW.sort(key=lambda n: n["d"], reverse=True)
 def news_on(th): return [n for n in NW if th in n.get("th", [])]
 def topic_news(k): return [n for n in NW if k in n.get("t", [])]
+# AI illustrations (assets/illos/news-<id>.jpg, made by .github/scripts/news_illustrations.py in GitHub Actions).
+# A brief without one shows as text.
+def illo(n, P, cls="nimg", eager=False):
+    if not os.path.exists(f"assets/illos/news-{n['id']}.jpg"): return ""
+    return (f'<span class="pic {cls}"><img src="{P}assets/illos/news-{n["id"]}.jpg" alt="" width="1280" height="720"'
+            f'{"" if eager else " loading=\"lazy\""}><span class="cr">AI illustration</span></span>')
 def news_item(n, P, eps=True, solo=False):
     srcs = " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in n["src"])
     rel = ""
@@ -130,7 +136,9 @@ def news_item(n, P, eps=True, solo=False):
         if seen:
             rel = ('<div class="nrel">Discussed on: ' + ", ".join(
                 f'<a href="{P}episodes/{e["s"]}/">{esc(SH[e["sh"]]["n"])}, {fd(e["d"])}</a>' for e in seen) + "</div>")
-    return (f'<article class="ni" id="{esc(n["id"])}"><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div>'
+    pic = illo(n, P, "nhero" if solo else "nimg", eager=solo)
+    if pic and not solo: pic = f'<a href="{P}news/{n["id"]}/" tabindex="-1" aria-hidden="true">{pic}</a>'
+    return (f'<article class="ni" id="{esc(n["id"])}">{pic}<div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div>'
             + (f'<h1>{esc(n["h"])}</h1>' if solo else f'<h3><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></h3>') + f'<p>{esc(n["x"])}</p><div class="nsrc">Source: {srcs}</div>{rel}</article>')
 
 # ---------- explainers ----------
@@ -309,7 +317,10 @@ for d in ("episodes", "shows", "topics", "guests", "threads", "news", "podcasts"
 # ---------- home ----------
 L = EP[0]; P = ""
 def hl_news(n, P):
-    return f'<li><div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a></li>'
+    pic = illo(n, P, "tn")
+    txt = f'<div class="nk">{KD[n["k"]]} · {fd(n["d"])}</div><a href="{P}news/{n["id"]}/">{esc(n["h"])}</a>'
+    if not pic: return f'<li>{txt}</li>'
+    return f'<li class="hli"><a href="{P}news/{n["id"]}/" tabindex="-1" aria-hidden="true">{pic}</a><div>{txt}</div></li>'
 def hl_ep(e, P):
     return f'<li><div class="nk" style="color:{SH[e["sh"]]["c"]}">{esc(SH[e["sh"]]["n"])} · {fd(e["d"])}</div><a href="{P}episodes/{e["s"]}/">{esc(e["h"])}</a></li>'
 # stories that are both in the news and on the podcasts
@@ -325,7 +336,7 @@ def xo_card(k, P):
             f'<div><div class="xl">In the news</div><ul>{nl}</ul></div><div><div class="xl">On the podcasts</div><ul>{el}</ul></div></div></article>')
 TN = NW[0] if NW else None
 news_col = (f'<div class="col"><div class="colh"><h2>The news</h2><a href="news/">All news</a></div>'
-            f'<article class="ni nbig"><div class="nk">{KD[TN["k"]]} · {fd(TN["d"])}</div><h3><a href="news/{TN["id"]}/">{esc(TN["h"])}</a></h3><p>{esc(TN["x"])}</p>'
+            f'<article class="ni nbig">' + (f'<a href="news/{TN["id"]}/" tabindex="-1" aria-hidden="true">{illo(TN, P, "nimg", eager=True)}</a>' if illo(TN, P) else "") + f'<div class="nk">{KD[TN["k"]]} · {fd(TN["d"])}</div><h3><a href="news/{TN["id"]}/">{esc(TN["h"])}</a></h3><p>{esc(TN["x"])}</p>'
             f'<div class="nsrc">Source: ' + " · ".join(f'<a href="{esc(x["u"])}" rel="noopener">{esc(x["n"])}</a>' for x in TN["src"]) + '</div></article>'
             f'<ul class="hl">{"".join(hl_news(n, P) for n in NW[1:5])}</ul></div>') if TN else ""
 pod_col = (f'<div class="col"><div class="colh"><h2>The podcasts</h2><a href="podcasts/">All episodes</a></div>'
