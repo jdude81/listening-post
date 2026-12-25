@@ -178,6 +178,13 @@ a:has(>.cov){text-decoration:none}.card .cv{display:block}.card .cv .cov{border-
 .sub fieldset{border:0;padding:0;margin:10px 0 0;display:flex;gap:18px;font-size:15px}.sub fieldset label{display:inline-flex;gap:6px;align-items:center;min-height:32px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:720px){.sub{grid-template-columns:1fr}}
+/* compact signup on the homepage (between the news and podcast columns) and the one after each article */
+.subtop,.subart{display:block;margin:0;padding:16px 18px;border:1.5px solid var(--rule);border-left:5px solid var(--v);border-radius:8px;background:var(--card)}
+.subtop h3{font:700 19px/1.2 Newsreader,Georgia,serif;margin:0 0 4px}.subtop p{font-size:14px;margin:0 0 10px}
+.subart{margin:28px 0 8px}.subart h2{font-size:22px;margin:0 0 4px}.subart p{margin:0 0 12px}.subart .subrow{max-width:460px}
+.split>.subtop{grid-column:2;grid-row:2;align-self:start}.split>.col:first-child{grid-row:1/span 2}.split>.col:last-child{grid-column:2;grid-row:1}
+.split{grid-template-rows:auto 1fr}
+@media(max-width:760px){.split>.subtop,.split>.col:first-child,.split>.col:last-child{grid-column:auto;grid-row:auto}.split{grid-template-rows:none}}
 .ni h1{margin:4px 0 8px;font-size:28px;line-height:1.2}.ni+h2{margin-top:28px}
 .xp .kt h2{font-size:20px}.xp .kt p{margin:0;font-size:17px}
 .xtl{margin-top:8px}.xtl li{grid-template-columns:110px minmax(0,1fr);padding-bottom:16px}.xtl .td{font-weight:700;font-size:14px}

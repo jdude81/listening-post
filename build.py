@@ -246,13 +246,24 @@ def card(e, P, data=False):
 
 def grid(lst, P): return '<div class="list">' + "".join(card(e, P) for e in lst) + "</div>"
 
-def signup(P):
+SUB_COPY = {  # where a signup box sits: (heading, line under it)
+    "foot": ("Get UAPdate by email", "The day's UFO and UAP news each morning, and a roundup of new podcast episodes every Sunday. Free, and you can unsubscribe anytime."),
+    "top": ("The day's UAP news, in your inbox", "One short email each morning, plus new podcast episodes on Sundays. Free."),
+    "news": ("Get the day's UAP news by email", "Stories like this one each morning, plus a roundup of new podcast episodes every Sunday. Free, and you can unsubscribe anytime."),
+    "ep": ("Get new episodes summarized by email", "A roundup of new UFO and UAP podcast episodes every Sunday, plus the day's news each morning. Free, and you can unsubscribe anytime."),
+    "ex": ("Follow this story by email", "The day's UFO and UAP news each morning, so you see when this story moves, plus new podcast episodes every Sunday. Free, and you can unsubscribe anytime."),
+}
+def signup(P, kind="foot"):
+    """Buttondown signup form. kind: foot (bottom of every page), top (compact, homepage), news/ep/ex (after an article)."""
     if not BD_USER: return ""
-    return (f'<section class="sub w" aria-labelledby="sub-h"><div><h2 id="sub-h">Get UAPdate by email</h2>'
-            f'<p>The day\'s UFO and UAP news each morning, and a roundup of new podcast episodes every Sunday. Free, and you can unsubscribe anytime.</p></div>'
+    h, p = SUB_COPY[kind]
+    cls = {"foot": "sub w", "top": "sub subtop"}.get(kind, "sub subart")
+    hl = "h3" if kind == "top" else "h2"
+    return (f'<section class="{cls}" aria-labelledby="sub-h-{kind}"><div><{hl} id="sub-h-{kind}">{esc(h)}</{hl}>'
+            f'<p>{esc(p)}</p></div>'
             f'<form action="https://buttondown.com/api/emails/embed-subscribe/{esc(BD_USER)}" method="post" target="_blank">'
-            f'<div class="subrow"><label class="vh" for="sub-e">Email address</label>'
-            f'<input id="sub-e" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>'
+            f'<div class="subrow"><label class="vh" for="sub-e-{kind}">Email address</label>'
+            f'<input id="sub-e-{kind}" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>'
             f'<button type="submit">Subscribe</button></div>'
             + (f'<fieldset><legend class="vh">Which emails</legend>'
             f'<label><input type="checkbox" name="tag" value="daily" checked> Daily news</label>'
@@ -262,7 +273,8 @@ def signup(P):
 # the logo: three lights in a triangle, beside the "UAPdate" wordmark (UAP + update)
 LOGO = ('<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="9" r="5.2"/><circle cx="8.5" cy="29" r="5.2"/>'
         '<circle cx="31.5" cy="29" r="5.2"/></svg>')
-def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra=""):
+def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website", jsonld=None, extra="", foot_sub=True):
+    # foot_sub=False on article pages, which carry their own signup right after the article
     canon = f"{SITE}/{path}"
     cur = ' aria-current="page"'
     navs = [("", "Home", "home"), ("news/", "News", "news"), ("podcasts/", "Podcasts", "podcasts"), ("topics/", "Trending", "topics"), ("explainers/", "Explainers", "explainers"), ("about/", "About", "about")]
@@ -302,7 +314,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
 <main id="app" class="w">
 {body}
 </main>
-{signup(P)}<footer class="foot"><div class="w">{esc(NOTE)}</div></footer>
+{signup(P) if foot_sub else ""}<footer class="foot"><div class="w">{esc(NOTE)}</div></footer>
 {extra}{gc}</body>
 </html>
 """
@@ -350,7 +362,7 @@ xo_html = (f'<section class="xos"><div class="colh"><h2>Where the news meets the
 xhome = (f'<section class="more"><div class="colh"><h2>The big stories, explained</h2><a href="explainers/">All explainers</a></div><div class="list">'
          + "".join(f'<a class="card" href="explainers/{k}/" style="padding:18px;gap:6px"><h3>{esc(v["s"])}</h3><p>{esc(v["q"])}</p></a>' for k, v in EX.items()) + '</div></section>') if EX else ""
 home = f"""<h1 class="vh">{NAME}: {TAGLINE}</h1>
-<section class="split">{news_col}{pod_col}</section>
+<section class="split">{news_col}{signup(P, "top")}{pod_col}</section>
 {xo_html}
 {xhome}
 <section class="more"><div class="colh"><h2>More from the podcasts</h2><a href="podcasts/">Search all episodes</a></div>{grid(EP[5:11], P) if len(EP) > 5 else ""}</section>"""
@@ -416,7 +428,7 @@ for e in EP:
 <section class="kt"><h2>Key takeaways</h2><ul>{"".join(f"<li>{esc(x)}</li>" for x in e["tk"])}</ul></section>
 {quote_html}
 {conn}<h2>The fuller story</h2><div class="body">{"".join(f"<p>{esc(x)}</p>" for x in e["p"])}</div>
-<p class="src">Summarized from the full episode transcript. {esc(NOTE)}</p></div>
+<p class="src">Summarized from the full episode transcript. {esc(NOTE)}</p>{signup(P, "ep")}</div>
 <aside><div class="box"><h3>Topics</h3><ul>{tlist}</ul></div>
 {ex_box(ex_for(e["t"], [c["th"] for c in e["cl"]])[:3], P, "Background")}<div class="box"><h3>More from {esc(S["n"])}</h3><ul>{mlist}</ul></div>{gboxes}</aside></article>"""
     url = f"{SITE}/episodes/{e['s']}/"
@@ -429,7 +441,7 @@ for e in EP:
     elif e.get("img"): ld["image"] = e["img"]
     page(f"episodes/{e['s']}/", f"{e['h']} ({S['n']}) | {NAME}",
          short(f"{e['dk']} {S['n']} episode summary, {fd(e['d'])}."),
-         body, "podcasts", P, og_image=ld.get("image"), og_type="article", jsonld=ld)
+         body, "podcasts", P, og_image=ld.get("image"), og_type="article", jsonld=ld, foot_sub=False)
 
 # ---------- shows ----------
 P = "../"
@@ -546,11 +558,11 @@ for i, n in enumerate(NW):
     more = [m for m in NW if m is not n and set(m.get("th", [])) & set(n.get("th", []))][:4] or [m for m in NW if m is not n][:4]
     ml = "".join(f'<li><a href="{P}news/{m["id"]}/">{esc(m["h"])}</a> <span class="meta">{fd(m["d"])}</span></li>' for m in more)
     ths = "".join(f'<li>{story_link(t, P)}</li>' for t in n.get("th", []))
-    body = (f'<section class="pg"><p class="meta"><a href="{P}news/">UAP news</a></p>{news_item(n, P, solo=True)}{share(f"{SITE}/news/{n['id']}/", n["h"])}'
+    body = (f'<section class="pg"><p class="meta"><a href="{P}news/">UAP news</a></p>{news_item(n, P, solo=True)}{share(f"{SITE}/news/{n['id']}/", n["h"])}{signup(P, "news")}'
             + (f'<h2>Part of these running stories</h2><ul>{ths}</ul>' if ths else "")
             + (f'<h2>Background</h2><ul>' + "".join(f'<li><a href="{P}explainers/{k}/">{esc(EX[k]["n"])}</a></li>' for k in ex_for(n.get("t", []), n.get("th", []))[:3]) + '</ul>' if ex_for(n.get("t", []), n.get("th", [])) else "")
             + (f'<h2>More news</h2><ul>{ml}</ul>' if ml else "") + '</section>')
-    page(f"news/{n['id']}/", f"{n['h']} | {NAME}", short(n["x"]), body, "news", P, og_image=card_url(f"news-{n['id']}"), og_type="article", jsonld=news_ld(n))
+    page(f"news/{n['id']}/", f"{n['h']} | {NAME}", short(n["x"]), body, "news", P, og_image=card_url(f"news-{n['id']}"), og_type="article", jsonld=news_ld(n), foot_sub=False)
 
 # ---------- explainers ----------
 P = "../"
@@ -586,14 +598,14 @@ for k, v in EX.items():
             f'<div class="orig">Updated {fd(v["u"])} · {plural(len(v["src"]), "source")}</div>'
             f'<section class="kt"><h2>{esc(v["q"])}</h2><p>{esc(v["dk"])}</p></section>'
             f'{share(f"{SITE}/explainers/{k}/", v["n"])}{secs}{tl}{pods}{news_html}{faq}{srcs}'
-            f'<p class="src">Written in our own words from the sources listed. Claims are attributed to the people who made them and are unverified unless an official record confirms them. {esc(NOTE)}</p></div>'
+            f'<p class="src">Written in our own words from the sources listed. Claims are attributed to the people who made them and are unverified unless an official record confirms them. {esc(NOTE)}</p>{signup(P, "ex")}</div>'
             f'<aside>{aside}</aside></article>')
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": v["n"], "description": short(v["dk"]), "url": url, "mainEntityOfPage": url,
          "dateModified": v["u"], "author": {"@type": "Organization", "name": NAME, "url": SITE + "/"},
          "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"}, "citation": [x["u"] for x in v["src"]]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in v["faq"]]}]}
-    page(f"explainers/{k}/", f"{v['n']} | {NAME}", short(v["dk"]), body, "explainers", P, og_image=card_url(f"ex-{k}"), og_type="article", jsonld=ld)
+    page(f"explainers/{k}/", f"{v['n']} | {NAME}", short(v["dk"]), body, "explainers", P, og_image=card_url(f"ex-{k}"), og_type="article", jsonld=ld, foot_sub=False)
 
 # ---------- about, 404 ----------
 P = "../"
