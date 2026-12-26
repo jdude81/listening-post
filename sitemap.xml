@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://uapdate.com/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://uapdate.com/podcasts/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://uapdate.com/shows/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://uapdate.com/topics/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://uapdate.com/guests/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://uapdate.com/about/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://uapdate.com/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://uapdate.com/podcasts/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://uapdate.com/shows/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://uapdate.com/topics/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://uapdate.com/guests/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://uapdate.com/about/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://uapdate.com/episodes/dolan/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://uapdate.com/episodes/weir/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/episodes/st-pierre/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/episodes/coulthart-2027/</loc><lastmod>2026-12-20</lastmod></url>
@@ -31,7 +32,8 @@
   <url><loc>https://uapdate.com/episodes/lavigne/</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://uapdate.com/episodes/takano/</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://uapdate.com/episodes/gavin/</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://uapdate.com/shows/area52/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://uapdate.com/episodes/astronauts/</loc><lastmod>2026-11-20</lastmod></url>
+  <url><loc>https://uapdate.com/shows/area52/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://uapdate.com/shows/aa/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/shows/ted/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://uapdate.com/shows/weap/</loc><lastmod>2026-12-22</lastmod></url>
@@ -45,7 +47,7 @@
   <url><loc>https://uapdate.com/topics/ttsa/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://uapdate.com/topics/vallee/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://uapdate.com/topics/townsend/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://uapdate.com/topics/mind/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://uapdate.com/topics/mind/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://uapdate.com/topics/orbs/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/topics/puharich/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://uapdate.com/topics/hollywood/</loc><lastmod>2026-12-11</lastmod></url>
@@ -53,13 +55,14 @@
   <url><loc>https://uapdate.com/topics/jfk/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://uapdate.com/topics/biologics/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/topics/pilots/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://uapdate.com/topics/records/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://uapdate.com/topics/records/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://uapdate.com/topics/abroad/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://uapdate.com/topics/time/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://uapdate.com/topics/abductions/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://uapdate.com/topics/abductions/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://uapdate.com/topics/retrievals/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://uapdate.com/topics/hoaxes/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/topics/science/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://uapdate.com/topics/space/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://uapdate.com/news/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://uapdate.com/news/garcia-oversight-uap-inquiry-continues/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://uapdate.com/news/galileo-observatory-massachusetts-triangles/</loc><lastmod>2026-12-23</lastmod></url>
@@ -77,6 +80,7 @@
   <url><loc>https://uapdate.com/guests/eric-burlison/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://uapdate.com/guests/steve-carnell/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://uapdate.com/guests/ernest-cline/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://uapdate.com/guests/richard-dolan/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://uapdate.com/guests/tyler-engle/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://uapdate.com/guests/troy-gavin/</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://uapdate.com/guests/larry-hancock/</loc><lastmod>2026-12-15</lastmod></url>
@@ -101,14 +105,14 @@
   <url><loc>https://uapdate.com/explainers/crash-retrievals/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://uapdate.com/explainers/nimitz-tic-tac/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://uapdate.com/explainers/navy-ufo-videos/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://uapdate.com/stories/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://uapdate.com/stories/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://uapdate.com/stories/pursue-files/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://uapdate.com/stories/house-inquiry/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://uapdate.com/stories/lazar-s4/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/stories/psionics/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/stories/ce5/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://uapdate.com/stories/preservation-letters/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://uapdate.com/stories/disclosure-act/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://uapdate.com/stories/pursue-files/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://uapdate.com/stories/white-sands/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://uapdate.com/stories/two-materials/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://uapdate.com/stories/canada-study/</loc><lastmod>2026-12-16</lastmod></url>
