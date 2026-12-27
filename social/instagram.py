@@ -5,6 +5,7 @@
     python3 social/instagram.py post             # post it (only in "live" mode), once its picture is online
     python3 social/instagram.py samples ID ...   # make pictures for these draft ids into assets/ig/samples/
     python3 social/instagram.py --preview        # print the caption that would be used, touch nothing
+    python3 social/instagram.py whoami           # check the IG_TOKEN secret: which account it would post as
 
 Run from the repo root, after social/generate.py (.github/workflows/social-drafts.yml does this every day).
 Only "quote" and "checkin" drafts become Instagram posts; at most "max_per_day" (default 1) a day.
@@ -23,12 +24,18 @@ social/config.json, block "instagram":
   "max_per_day": the most posts per day.
   "hashtags": the caption's last line.
 
-Posting uses the Instagram API with Instagram Login (no Facebook Page needed) and three repository secrets:
-  IG_TOKEN      the long-lived token from the Meta app dashboard (Instagram > API setup with Instagram
-                login > Generate token). It lasts 60 days, so each run renews it once it is a week old
-                and keeps the newest one encrypted in social/ig_token.enc. Replacing the secret overrides that file.
-  IG_TOKEN_KEY  any long random string, used only to encrypt that file.
-  IG_USER_ID    optional; the account's id is looked up from the token when it's missing.
+Posting needs the repository secret IG_TOKEN, the token from the Meta app dashboard. Any of Meta's three
+setups works, and the code tells them apart by trying the token:
+  Unified Login (new apps since late 2026: Use cases > Manage messaging & content on Instagram > API setup
+      with Unified login > Generate token; the app must belong to a business portfolio, no Facebook Page).
+      graph.facebook.com; the account comes from /me/assigned_instagram_accounts.
+  Facebook Login (older setup: needs a Facebook Page linked to the Instagram account).
+      graph.facebook.com; the account comes from the Page's instagram_business_account.
+  Instagram Login (apps made before Meta closed it to new apps). graph.instagram.com; the token lasts
+      60 days, so each run renews it once it is a week old and keeps the newest one encrypted in
+      social/ig_token.enc. Only this setup needs IG_TOKEN_KEY (any long random string, used only to encrypt
+      that file). Replacing the IG_TOKEN secret overrides the file.
+IG_USER_ID (optional) names the Instagram account when the token reaches more than one.
 Standard library plus Pillow and the openssl command.
 """
 import base64, datetime, io, json, os, sys, time, urllib.error, urllib.request
@@ -41,7 +48,7 @@ import cards  # noqa: E402
 STATE_PATH = os.path.join(HERE, "ig_state.json")
 TOKEN_PATH = os.path.join(HERE, "ig_token.enc")
 OUT = os.path.join(ROOT, "assets", "ig")
-GRAPH = "https://graph.instagram.com/v26.0"
+IG_GRAPH, FB_GRAPH = "https://graph.instagram.com/v26.0", "https://graph.facebook.com/v26.0"
 W, H = 1080, 1350
 LIMIT, KINDS, MAX_AGE_DAYS = 2200, ("quote", "checkin"), 2
 SHOWS = {"area52": "Area52", "aa": "American Alchemy", "ted": "Third Eye Drops", "weap": "Weaponized", "rc": "Reality Check"}
@@ -221,8 +228,8 @@ def draw(path, sp):
 # ---------- the Instagram API ----------
 
 
-def _api(method, path, params, token):
-    url = f"{GRAPH}/{path}"
+def _api(method, path, params, token, graph=IG_GRAPH):
+    url = f"{graph}/{path}"
     data = None
     if method == "GET":
         url += "?" + urlencode(params)
@@ -262,17 +269,42 @@ def access_token(secret, key):
     return tok
 
 
-def publish(image_url, text, alt, token, user_id):
+def account(token, key, want=""):
+    """(graph host, token, Instagram account id) for whichever of Meta's setups made the token."""
+    try:  # Instagram Login token
+        uid = _api("GET", "me", {"fields": "user_id"}, token)["user_id"]
+        if not key:
+            print("IG_TOKEN_KEY is missing, so the token can't be renewed; it stops working after 60 days.")
+            return IG_GRAPH, token, want or uid
+        return IG_GRAPH, access_token(token, key), want or uid
+    except RuntimeError:
+        pass
+    ids = []
+    try:  # Unified Login: accounts shared with the app
+        ids = [a["id"] for a in _api("GET", "me/assigned_instagram_accounts", {"fields": "id,username"}, token, FB_GRAPH).get("data", [])]
+    except RuntimeError as err:
+        print(f"Not a Unified Login token ({str(err)[:120]}).")
+    if not ids:  # Facebook Login: the Instagram account linked to each Page
+        pages = _api("GET", "me/accounts", {"fields": "instagram_business_account"}, token, FB_GRAPH).get("data", [])
+        ids = [p["instagram_business_account"]["id"] for p in pages if p.get("instagram_business_account")]
+    if want:
+        return FB_GRAPH, token, want
+    if len(ids) != 1:
+        raise RuntimeError(f"the token reaches {len(ids)} Instagram accounts; set IG_USER_ID to the one to post to")
+    return FB_GRAPH, token, ids[0]
+
+
+def publish(image_url, text, alt, token, user_id, graph=IG_GRAPH):
     c = _api("POST", f"{user_id}/media", {"image_url": image_url, "caption": text, "alt_text": alt[:1000],
-                                          "is_ai_generated": "true"}, token)["id"]
+                                          "is_ai_generated": "true"}, token, graph)["id"]
     for _ in range(30):  # Meta suggests checking about once a minute for up to five
-        st = _api("GET", c, {"fields": "status_code"}, token).get("status_code")
+        st = _api("GET", c, {"fields": "status_code"}, token, graph).get("status_code")
         if st == "FINISHED":
             break
         if st in ("ERROR", "EXPIRED"):
             raise RuntimeError(f"Instagram couldn't use the picture ({st})")
         time.sleep(10)
-    return _api("POST", f"{user_id}/media_publish", {"creation_id": c}, token)["id"]
+    return _api("POST", f"{user_id}/media_publish", {"creation_id": c}, token, graph)["id"]
 
 
 def wait_online(url, minutes=8):
@@ -346,16 +378,15 @@ def post(cfg, state):
         record(state, STATE_PATH, "skipped", {"id": p["id"], "day": today, "at": stamp, "why": ["dry run: picture made, not posted"]})
         print("Dry run: nothing was posted."); return
     secret, key = os.environ.get("IG_TOKEN", "").strip(), os.environ.get("IG_TOKEN_KEY", "").strip()
-    if not (secret and key):
-        sys.exit("Missing repository secrets: IG_TOKEN and IG_TOKEN_KEY")
+    if not secret:
+        sys.exit("Missing repository secret: IG_TOKEN")
     url = f"{SITE}/{p['picture']}"
     if not wait_online(url):
         sys.exit(f"The picture isn't online yet ({url}); it will be tried on the next run.")
     try:
-        token = access_token(secret, key)
-        uid = os.environ.get("IG_USER_ID", "").strip() or _api("GET", "me", {"fields": "user_id"}, token)["user_id"]
-        mid = publish(url, p["caption"], p["alt"], token, uid)
-        link = _api("GET", mid, {"fields": "permalink"}, token).get("permalink", "")
+        graph, token, uid = account(secret, key, os.environ.get("IG_USER_ID", "").strip())
+        mid = publish(url, p["caption"], p["alt"], token, uid, graph)
+        link = _api("GET", mid, {"fields": "permalink"}, token, graph).get("permalink", "")
     except RuntimeError as err:
         record(state, STATE_PATH, "errors", {"id": p["id"], "at": stamp, "error": str(err)[:300]}, cap=50)
         sys.exit(f"Instagram post failed: {err}")
@@ -383,8 +414,24 @@ def samples(ids, cfg):
         print(f"{i}: {os.path.relpath(built[2], ROOT)}" + (f" (check: {'; '.join(why)})" if why else ""))
 
 
+def whoami():
+    """Check the IG_TOKEN secret without posting: which setup made it and which account it reaches."""
+    secret = os.environ.get("IG_TOKEN", "").strip()
+    if not secret:
+        sys.exit("Missing repository secret: IG_TOKEN")
+    try:
+        graph, token, uid = account(secret, os.environ.get("IG_TOKEN_KEY", "").strip(), os.environ.get("IG_USER_ID", "").strip())
+        me = _api("GET", uid, {"fields": "username"}, token, graph)
+    except RuntimeError as err:
+        sys.exit(f"The token didn't work: {err}")
+    setup = "Instagram Login" if graph == IG_GRAPH else "Unified or Facebook Login"
+    print(f"OK: {setup}, posting as @{me.get('username', '?')} (account {uid}).")
+
+
 def main():
     args = sys.argv[1:]
+    if args and args[0] == "whoami":
+        return whoami()
     cfg = config("instagram")
     state = load(STATE_PATH, {"posted": [], "skipped": [], "ready": [], "errors": []})
     for k in ("posted", "skipped", "ready", "errors"):
