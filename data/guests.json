@@ -1,15 +1,24 @@
 {
  "eric-burlison": {
   "n": "Rep. Eric Burlison",
-  "d": "Republican congressman from Missouri who has pressed for public disclosure of UAP records."
+  "d": "Republican congressman from Missouri who has pressed for public disclosure of UAP records.",
+  "m": [
+   "Burlison"
+  ]
  },
  "jeffrey-kripal": {
   "n": "Jeffrey Kripal",
-  "d": "Rice University scholar of religion and author of books including The Superhumanities and The Flip."
+  "d": "Rice University scholar of religion and author of books including The Superhumanities and The Flip.",
+  "m": [
+   "Kripal"
+  ]
  },
  "greg-mallozzi": {
   "n": "Greg Mallozzi",
-  "d": "Documentary filmmaker behind The Cosmic Clock and the film The Ether Ship."
+  "d": "Documentary filmmaker behind The Cosmic Clock and the film The Ether Ship.",
+  "m": [
+   "Mallozzi"
+  ]
  },
  "ernest-cline": {
   "n": "Ernest Cline",
@@ -25,7 +34,10 @@
  },
  "jason-samosa": {
   "n": "Jason Samosa",
-  "d": "Former preacher and independent UFO researcher who makes documentaries about intelligence networks and the history of UFO secrecy."
+  "d": "Former preacher and independent UFO researcher who makes documentaries about intelligence networks and the history of UFO secrecy.",
+  "m": [
+   "Samosa"
+  ]
  },
  "michael-masters": {
   "n": "Dr. Michael Masters",
@@ -41,7 +53,10 @@
  },
  "luigi-vendittelli": {
   "n": "Luigi Vendittelli",
-  "d": "Filmmaker behind a documentary on Bob Lazar and a former national director of MUFON Canada."
+  "d": "Filmmaker behind a documentary on Bob Lazar and a former national director of MUFON Canada.",
+  "m": [
+   "Vendittelli"
+  ]
  },
  "darcy-weir": {
   "n": "Darcy Weir",
@@ -81,6 +96,114 @@
  },
  "richard-dolan": {
   "n": "Richard Dolan",
-  "d": "Researcher and author who has studied the U.S. government's handling of UFOs for about 35 years."
+  "d": "Researcher and author who has studied the U.S. government's handling of UFOs for about 35 years.",
+  "m": [
+   "Dolan"
+  ]
+ },
+ "valerie-ransone": {
+  "n": "Valerie Ransone",
+  "d": "Described by filmmaker Greg Mallozzi as a 1970s UFO researcher and alleged contactee with ties to the Nixon White House and astronaut Gordon Cooper, and the central figure of his documentary The Ether Ship. These accounts are unverified.",
+  "m": [
+   "Ransone"
+  ]
+ },
+ "jake-barber": {
+  "n": "Jake Barber",
+  "d": "Former helicopter pilot who says he flew in secret missions to recover non-human craft, claims he has not backed with public evidence. Reported to be a UAP adviser to Rep. Eric Burlison.",
+  "m": [
+   "Barber"
+  ]
+ },
+ "david-grusch": {
+  "n": "David Grusch",
+  "d": "Former Air Force intelligence officer who told Congress in 2023 that the U.S. runs a secret program to recover non-human craft.",
+  "m": [
+   "Grusch"
+  ],
+  "ex": "david-grusch"
+ },
+ "ross-coulthart": {
+  "n": "Ross Coulthart",
+  "d": "Australian investigative journalist who reports on UAP for NewsNation and hosts the Reality Check podcast.",
+  "m": [
+   "Coulthart"
+  ],
+  "sh": "rc"
+ },
+ "tim-burchett": {
+  "n": "Rep. Tim Burchett",
+  "d": "Republican congressman from Tennessee who has pushed for UAP hearings and disclosure.",
+  "m": [
+   "Burchett"
+  ]
+ },
+ "anna-paulina-luna": {
+  "n": "Rep. Anna Paulina Luna",
+  "d": "Republican congresswoman from Florida who chaired the House task force on declassifying federal secrets, which held UAP hearings.",
+  "m": [
+   "Rep. Luna",
+   "Luna"
+  ]
+ },
+ "luis-elizondo": {
+  "n": "Luis Elizondo",
+  "d": "Former Pentagon official who says he ran AATIP, a program that studied UAP, and author of the book Imminent.",
+  "m": [
+   "Elizondo",
+   "Lue Elizondo"
+  ]
+ },
+ "bob-lazar": {
+  "n": "Bob Lazar",
+  "d": "Says he worked on alien spacecraft at a site called S4 near Area 51 in the late 1980s, an account he went public with in 1989 that remains unverified.",
+  "m": [
+   "Lazar"
+  ]
+ },
+ "jacques-vallee": {
+  "n": "Jacques Vallée",
+  "d": "Computer scientist and longtime UFO researcher whose published journals, Forbidden Science, are a key record of the field.",
+  "m": [
+   "Vallée",
+   "Vallee"
+  ]
+ },
+ "gordon-cooper": {
+  "n": "Gordon Cooper",
+  "d": "Mercury and Gemini astronaut (died 2004) who said publicly that he believed UFOs were real."
+ },
+ "avi-loeb": {
+  "n": "Avi Loeb",
+  "d": "Harvard astrophysicist who leads the Galileo Project, a search for signs of alien technology in the sky.",
+  "m": [
+   "Loeb"
+  ]
+ },
+ "andrija-puharich": {
+  "n": "Andrija Puharich",
+  "d": "Physician and parapsychology researcher (died 1995) known for his work with Uri Geller and his channeling experiments.",
+  "m": [
+   "Puharich"
+  ]
+ },
+ "david-jacobs": {
+  "n": "David Jacobs",
+  "d": "Retired Temple University historian known for collecting alien abduction accounts through hypnosis."
+ },
+ "robert-bigelow": {
+  "n": "Robert Bigelow",
+  "d": "Las Vegas businessman who owned Skinwalker Ranch and whose company, BAASS, ran a Pentagon-funded UAP study.",
+  "m": [
+   "Bigelow"
+  ]
+ },
+ "betty-and-barney-hill": {
+  "n": "Betty and Barney Hill",
+  "d": "New Hampshire couple whose account of being taken aboard a craft in 1961 became the first widely reported alien abduction case.",
+  "m": [
+   "Betty Hill",
+   "Barney Hill"
+  ]
  }
 }
