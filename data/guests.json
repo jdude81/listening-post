@@ -4,14 +4,16 @@
   "d": "Republican congressman from Missouri who has pressed for public disclosure of UAP records.",
   "m": [
    "Burlison"
-  ]
+  ],
+  "wp": "Eric Burlison"
  },
  "jeffrey-kripal": {
   "n": "Jeffrey Kripal",
   "d": "Rice University scholar of religion and author of books including The Superhumanities and The Flip.",
   "m": [
    "Kripal"
-  ]
+  ],
+  "wp": "Jeffrey J. Kripal"
  },
  "greg-mallozzi": {
   "n": "Greg Mallozzi",
@@ -22,7 +24,8 @@
  },
  "ernest-cline": {
   "n": "Ernest Cline",
-  "d": "Novelist and screenwriter, best known as the author of Ready Player One."
+  "d": "Novelist and screenwriter, best known as the author of Ready Player One.",
+  "wp": "Ernest Cline"
  },
  "larry-hancock": {
   "n": "Larry Hancock",
@@ -30,7 +33,8 @@
  },
  "john-lear": {
   "n": "John Lear",
-  "d": "The late airline pilot and UFO researcher who was an early public backer of Bob Lazar's Area 51 claims."
+  "d": "The late airline pilot and UFO researcher who was an early public backer of Bob Lazar's Area 51 claims.",
+  "wp": "John Lear"
  },
  "jason-samosa": {
   "n": "Jason Samosa",
@@ -45,7 +49,8 @@
  },
  "mart-sander": {
   "n": "Mart Sander",
-  "d": "Estonian filmmaker, author and musician who wrote the book Object M: Estonia's Buried Mystery."
+  "d": "Estonian filmmaker, author and musician who wrote the book Object M: Estonia's Buried Mystery.",
+  "wp": "Mart Sander"
  },
  "chris-roberts": {
   "n": "Chris Roberts",
@@ -64,7 +69,8 @@
  },
  "georges-st-pierre": {
   "n": "Georges St-Pierre",
-  "d": "Former UFC welterweight and middleweight champion, UFC Hall of Famer and host of the GSP Podcast."
+  "d": "Former UFC welterweight and middleweight champion, UFC Hall of Famer and host of the GSP Podcast.",
+  "wp": "Georges St-Pierre"
  },
  "steve-carnell": {
   "n": "Steve Carnell",
@@ -106,7 +112,8 @@
   "d": "Described by filmmaker Greg Mallozzi as a 1970s UFO researcher and alleged contactee with ties to the Nixon White House and astronaut Gordon Cooper, and the central figure of his documentary The Ether Ship. These accounts are unverified.",
   "m": [
    "Ransone"
-  ]
+  ],
+  "wp": ""
  },
  "jake-barber": {
   "n": "Jake Barber",
@@ -121,7 +128,8 @@
   "m": [
    "Grusch"
   ],
-  "ex": "david-grusch"
+  "ex": "david-grusch",
+  "wd": "Q119141432"
  },
  "ross-coulthart": {
   "n": "Ross Coulthart",
@@ -129,14 +137,17 @@
   "m": [
    "Coulthart"
   ],
-  "sh": "rc"
+  "sh": "rc",
+  "wp": "Ross Coulthart"
  },
  "tim-burchett": {
   "n": "Rep. Tim Burchett",
   "d": "Republican congressman from Tennessee who has pushed for UAP hearings and disclosure.",
   "m": [
    "Burchett"
-  ]
+  ],
+  "wp": "Tim Burchett",
+  "img": "Rep Tim Burchett, 119th Congress.jpg"
  },
  "anna-paulina-luna": {
   "n": "Rep. Anna Paulina Luna",
@@ -144,7 +155,8 @@
   "m": [
    "Rep. Luna",
    "Luna"
-  ]
+  ],
+  "wp": "Anna Paulina Luna"
  },
  "luis-elizondo": {
   "n": "Luis Elizondo",
@@ -152,14 +164,16 @@
   "m": [
    "Elizondo",
    "Lue Elizondo"
-  ]
+  ],
+  "wp": "Luis Elizondo"
  },
  "bob-lazar": {
   "n": "Bob Lazar",
   "d": "Says he worked on alien spacecraft at a site called S4 near Area 51 in the late 1980s, an account he went public with in 1989 that remains unverified.",
   "m": [
    "Lazar"
-  ]
+  ],
+  "wp": "Bob Lazar"
  },
  "jacques-vallee": {
   "n": "Jacques Vallée",
@@ -167,36 +181,42 @@
   "m": [
    "Vallée",
    "Vallee"
-  ]
+  ],
+  "wp": "Jacques Vallée"
  },
  "gordon-cooper": {
   "n": "Gordon Cooper",
-  "d": "Mercury and Gemini astronaut (died 2004) who said publicly that he believed UFOs were real."
+  "d": "Mercury and Gemini astronaut (died 2004) who said publicly that he believed UFOs were real.",
+  "wp": "Gordon Cooper"
  },
  "avi-loeb": {
   "n": "Avi Loeb",
   "d": "Harvard astrophysicist who leads the Galileo Project, a search for signs of alien technology in the sky.",
   "m": [
    "Loeb"
-  ]
+  ],
+  "wp": "Avi Loeb"
  },
  "andrija-puharich": {
   "n": "Andrija Puharich",
   "d": "Physician and parapsychology researcher (died 1995) known for his work with Uri Geller and his channeling experiments.",
   "m": [
    "Puharich"
-  ]
+  ],
+  "wp": "Andrija Puharich"
  },
  "david-jacobs": {
   "n": "David Jacobs",
-  "d": "Retired Temple University historian known for collecting alien abduction accounts through hypnosis."
+  "d": "Retired Temple University historian known for collecting alien abduction accounts through hypnosis.",
+  "wp": "David M. Jacobs"
  },
  "robert-bigelow": {
   "n": "Robert Bigelow",
   "d": "Las Vegas businessman who owned Skinwalker Ranch and whose company, BAASS, ran a Pentagon-funded UAP study.",
   "m": [
    "Bigelow"
-  ]
+  ],
+  "wp": "Robert Bigelow"
  },
  "betty-and-barney-hill": {
   "n": "Betty and Barney Hill",
