@@ -11,5 +11,10 @@
  "formats": [
   "checkin",
   "quote"
- ]
+ ],
+ "instagram": {
+  "mode": "off",
+  "max_per_day": 1,
+  "hashtags": "#UAP #UFO #UAPdisclosure #UFOnews #disclosure"
+ }
 }

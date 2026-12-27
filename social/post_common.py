@@ -5,7 +5,7 @@ A draft in social/queue.json has "text" ending in one link to a uapdate.com page
 X gets the lead with no link at all (a post with a link costs about 13 times more there), and
 Bluesky gets the lead with the link as a preview card under it.
 """
-import datetime, json, os, re
+import datetime, hashlib, json, os, re, subprocess
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
@@ -95,3 +95,26 @@ def check(post, text, limit, link_required):
 def record(state, path, key, entry, cap=500):
     state[key] = (state[key] + [entry])[-cap:]
     save(path, state)
+
+
+# ---------- tokens kept encrypted in the repo (X and Instagram renew theirs) ----------
+
+def token_seed(secret):
+    """A short fingerprint of the secret a saved token came from, so a replaced secret wins."""
+    return hashlib.sha256(secret.encode()).hexdigest()[:16]
+
+
+def _openssl(args, data, key):
+    r = subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-a", "-A", *args, "-pass", "env:TOKEN_KEY"],
+                       input=data, capture_output=True, env={**os.environ, "TOKEN_KEY": key})
+    if r.returncode:
+        raise RuntimeError(f"openssl failed: {r.stderr.decode(errors='replace')[:200]}")
+    return r.stdout
+
+
+def encrypt(data, key):
+    return _openssl(["-salt"], data, key)
+
+
+def decrypt(data, key):
+    return _openssl(["-d"], data, key)
