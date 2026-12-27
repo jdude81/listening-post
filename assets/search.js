@@ -4,9 +4,9 @@
   if (!q || !out) return;
   var form = q.form, chips = document.querySelectorAll(".sxk button");
   var ROOT = "../", IDX = null, kind = "", t = 0, startNote = note.textContent;
-  var LABEL = { news: "News", episode: "Podcast episode", explainer: "Explainer", story: "Running story", topic: "Topic", guest: "Guest", show: "Show" };
-  var BOOST = { explainer: 3, story: 2, topic: 2, guest: 2, show: 2, news: 1, episode: 1 };
-  var MORE = { topic: 1, guest: 1, show: 1 };
+  var LABEL = { news: "News", episode: "Podcast episode", explainer: "Explainer", story: "Running story", topic: "Topic", guest: "Guest", person: "Person", show: "Show" };
+  var BOOST = { explainer: 3, story: 2, topic: 2, guest: 2, person: 2, show: 2, news: 1, episode: 1 };
+  var MORE = { topic: 1, guest: 1, person: 1, show: 1 };
 
   // lower case, no accents, plain quotes and dashes, so "Grusch's" finds "grusch's"
   function norm(s) {
