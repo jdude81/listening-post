@@ -311,6 +311,9 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
     cur = ' aria-current="page"'
     navs = [("", "Home", "home"), ("news/", "News", "news"), ("podcasts/", "Podcasts", "podcasts"), ("topics/", "Trending", "topics"), ("explainers/", "Explainers", "explainers"), ("about/", "About", "about")]
     navhtml = "".join(f'<a href="{P}{u}"{cur if k == nav else ""}>{n}</a>' for u, n, k in navs)
+    navhtml += (f'<a class="srch" href="{P}search/"{cur if nav == "search" else ""} aria-label="Search">'
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'
+                '<span class="srl">Search</span></a>')
     og_image = og_image or card_url("site")
     og = f'<meta property="og:image" content="{esc(og_image)}">\n<meta name="twitter:card" content="summary_large_image">\n' if og_image else '<meta name="twitter:card" content="summary">\n'
     ld = ""
@@ -355,7 +358,7 @@ def page(path, title, desc, body, nav="", P="", og_image=None, og_type="website"
     open(out, "w", encoding="utf-8").write(html)
 
 # ---------- clean generated folders ----------
-for d in ("episodes", "shows", "topics", "guests", "threads", "news", "podcasts", "about", "explainers"):
+for d in ("episodes", "shows", "topics", "guests", "threads", "news", "podcasts", "about", "explainers", "search"):
     shutil.rmtree(d, ignore_errors=True)
 
 # ---------- home ----------
@@ -638,6 +641,49 @@ for k, v in EX.items():
          "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"}, "citation": [x["u"] for x in v["src"]]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in v["faq"]]}]}
     page(f"explainers/{k}/", f"{v['n']} | {NAME}", short(v["dk"]), body, "explainers", P, og_image=card_url(f"ex-{k}"), og_type="article", jsonld=ld, foot_sub=False)
+
+# ---------- search: one page, and search/index.json that assets/search.js reads in the browser ----------
+# Each entry: k kind, h title, u url (from the site root), d date, s snippet shown in results, x more text to match.
+def _j(*parts): return " ".join(p for p in parts if p)
+def _sn(xs): return " ".join(x if x.rstrip()[-1:] in ".!?\"'" else x.rstrip() + "." for x in xs if x)  # list items as sentences
+def _tn(ks, D): return " ".join(D[k]["n"] for k in ks if k in D)
+SX = []
+for n in NW:
+    SX.append(dict(k="news", h=n["h"], u=f"news/{n['id']}/", d=n["d"], s=n["x"],
+                   x=_j(_sn(n.get("tk", [])), n["q"][0] if n.get("q") else "", " ".join(x["n"] for x in n["src"]),
+                        _tn(n.get("t", []), TP), _tn(n.get("th", []), TH), KD.get(n["k"], ""))))
+for e in EP:
+    SX.append(dict(k="episode", h=e["h"], u=f"episodes/{e['s']}/", d=e["d"], s=e["dk"], m=f"{SH[e['sh']]['n']} · {e['g']}",
+                   x=_j(_sn(e.get("tk", [])), _sn(e.get("p", [])), _sn(c["x"] for c in e.get("cl", [])),
+                        e["g"], SH[e["sh"]]["n"], SH[e["sh"]]["h"], _tn(e.get("t", []), TP), _tn(e.get("gs", []), GU), e.get("o", ""))))
+for k, v in EX.items():
+    SX.append(dict(k="explainer", h=v["n"], u=f"explainers/{k}/", d=v["u"], s=v["dk"],
+                   x=_j(v["q"], " ".join(x["h"] + " " + " ".join(x["p"]) for x in v["sec"]), _sn(x["x"] for x in v.get("tl", [])),
+                        " ".join(x["q"] + " " + x["a"] for x in v["faq"]), _tn(v.get("t", []), TP), _tn(v.get("th", []), TH))))
+for k in STORIES:
+    SX.append(dict(k="story", h=TH[k]["n"], u=f"stories/{k}/", d=th_news_last(k), s=TH[k]["d"],
+                   x=" ".join(c["x"] + " " + (c.get("who") or e["g"]) for e, c in mentions(k))))
+for t in LIVE: SX.append(dict(k="topic", h=TP[t]["n"], u=f"topics/{t}/", s=TP[t]["d"]))
+for k in GLIVE: SX.append(dict(k="guest", h=GU[k]["n"], u=f"guests/{k}/", s=GU[k]["d"]))
+for k, v in SH.items(): SX.append(dict(k="show", h=v["n"], u=f"shows/{k}/", s=v["d"], x=v["h"]))
+os.makedirs("search", exist_ok=True)
+for r in SX:  # long summaries are cut for display, but their full text stays searchable
+    if len(r["s"]) > 240: r["x"], r["s"] = _j(r["s"], r.get("x", "")), short(r["s"], 240)
+json.dump([{a: b for a, b in r.items() if b} for r in SX], open("search/index.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+JSV = hashlib.sha1(open("assets/search.js", "rb").read()).hexdigest()[:8]
+P = "../"
+_chips = "".join(f'<button type="button" data-k="{k}" aria-pressed="{"true" if k == "" else "false"}">{n}</button>'
+                 for k, n in [("", "All"), ("news", "News"), ("episode", "Episodes"), ("explainer", "Explainers"), ("story", "Stories"), ("more", "Topics, guests and shows")])
+page("search/", f"Search | {NAME}", f"Search every {NAME} news brief, podcast episode summary, explainer and running story.",
+     f'<section class="pg sx"><h1>Search</h1>'
+     f'<form class="sxf" role="search" action="./" method="get"><label class="vh" for="sx-q">Search {NAME}</label>'
+     f'<input id="sx-q" type="search" name="q" placeholder="Try Grusch, Skinwalker, Burlison, orbs" autocomplete="off" autofocus>'
+     f'<button type="submit">Search</button></form>'
+     f'<div class="sxk" role="group" aria-label="Show only">{_chips}</div>'
+     f'<p class="meta" id="sx-n" aria-live="polite">Search {len(NW)} news briefs, {len(EP)} episode summaries, {len(EX)} explainers and {len(STORIES)} running stories.</p>'
+     f'<ol class="sxr" id="sx-r"></ol>'
+     f'<noscript><p>Search needs JavaScript. You can browse <a href="{P}news/">the news</a>, <a href="{P}podcasts/">podcast episodes</a> and <a href="{P}explainers/">explainers</a> instead.</p></noscript></section>',
+     "search", P, extra=f'<script src="{P}assets/search.js?v={JSV}" defer></script>\n')
 
 # ---------- about, 404 ----------
 P = "../"
