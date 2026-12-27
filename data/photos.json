@@ -110,5 +110,13 @@
   "licu": "https://creativecommons.org/licenses/by/2.0",
   "src": "https://commons.wikimedia.org/wiki/File:Ross_Coulthart_(cropped).jpg",
   "wp": "Ross Coulthart"
+ },
+ "tim-burchett": {
+  "f": "assets/people/tim-burchett.jpg",
+  "by": "House Creative Services",
+  "lic": "Public domain",
+  "licu": "",
+  "src": "https://commons.wikimedia.org/wiki/File:Rep_Tim_Burchett,_119th_Congress.jpg",
+  "wp": "Rep. Tim Burchett"
  }
 }
