@@ -202,6 +202,18 @@ def p_count(k): return len(guest_eps(k)) + len(PEP[k]) + len(PNW[k])
 # listed once they're a guest or come up at least once; someone with an explainer links there instead of a page
 PLIVE = sorted((k for k in GU if p_count(k)), key=lambda k: (-p_count(k), _TITLE.sub("", GU[k]["n"]).split()[-1].lower()))
 PPAGE = [k for k in PLIVE if not GU[k].get("ex")]
+# photos (data/photos.json, found by .github/scripts/people_photos.py); people without one get their initials
+PH = json.load(open("data/photos.json", encoding="utf-8")) if os.path.exists("data/photos.json") else {}
+PH = {k: v for k, v in PH.items() if os.path.exists(v["f"])}
+def initials(k):
+    w = [x for x in re.sub(r"\band\b", "", _TITLE.sub("", GU[k]["n"])).split() if x[:1].isalpha()]
+    return (w[0][0] + w[-1][0]).upper() if len(w) > 1 else w[0][:2].upper()
+def avatar(k, P, cls="av"):
+    if k in PH: return f'<img class="{cls}" src="{P}{PH[k]["f"]}" alt="{esc(GU[k]["n"])}" width="320" height="320" loading="lazy">'
+    return f'<span class="{cls} avi" aria-hidden="true">{initials(k)}</span>'
+def credit(k):
+    v = PH[k]; lic = f'<a href="{esc(v["licu"])}" rel="noopener license">{esc(v["lic"])}</a>' if v.get("licu") else esc(v["lic"])
+    return f'<div class="pcred">Photo: <a href="{esc(v["src"])}" rel="noopener">{esc(v["by"])}</a> · {lic}, via Wikimedia Commons</div>'
 def p_url(k, P): return f'{P}explainers/{GU[k]["ex"]}/' if GU[k].get("ex") else f"{P}people/{k}/"
 def people_in(o): return [k for k in PLIVE if k in o.get("gs", []) or said(k, o)]
 def people_box(o, P, title="People in this story"):
@@ -606,7 +618,7 @@ def p_meta(k):
 P = "../"
 pcards = "".join(f'<a class="card" href="{p_url(k, "../")}" style="padding:18px;gap:6px">'
                  + (f'<div class="kick">Explainer</div>' if GU[k].get("ex") else "")
-                 + f'<h3>{esc(GU[k]["n"])}</h3><p>{esc(GU[k]["d"])}</p><div class="n">{p_meta(k)}</div></a>' for k in PLIVE)
+                 + f'<div class="pch">{avatar(k, "../")}<h3>{esc(GU[k]["n"])}</h3></div><p>{esc(GU[k]["d"])}</p><div class="n">{p_meta(k)}</div></a>' for k in PLIVE)
 page("people/", f"People in the UFO and UAP story | {NAME}",
      "Whistleblowers, lawmakers, researchers and witnesses in the UFO and UAP story, with every podcast episode and news brief that discusses them.",
      f'<section class="pg"><h1>People</h1><p>The people behind the UFO and UAP story: guests on the shows we cover, and the officials, witnesses and researchers they talk about. '
@@ -631,11 +643,12 @@ for k in PPAGE:
             + "".join(p_item(e, s, P, False) for e, s in pe)) if pe else ""
     secs = guest + news_html + pods if l else news_html + pods
     ld = {"@context": "https://schema.org", "@type": "ProfilePage", "url": f"{SITE}/people/{k}/",
-          "mainEntity": {"@type": "Person", "name": v["n"], "description": v["d"]}}
+          "mainEntity": {"@type": "Person", "name": v["n"], "description": v["d"], **({"image": f"{SITE}/{PH[k]['f']}"} if k in PH else {})}}
     page(f"people/{k}/", f"{v['n']}: what UFO podcasts and news say | {NAME}",
          short(f"{v['d']} Every podcast episode and news brief that discusses {v['n']}, summarized with sources."),
          f'<section class="pg"><div class="crumb"><a href="{P}people/">People</a></div><div class="kick">{"Guest" if l and not (pe or pn) else "Person"}</div>'
-         f'<h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{p_meta(k)}</div>{host}{secs}</section>',
+         f'<div class="phd">{avatar(k, P, "av avl")}<div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{p_meta(k)}</div>{host}</div></div>'
+         + (credit(k) if k in PH else "") + f'{secs}</section>',
          "people", P, jsonld=ld)
 redirect("guests", f"{SITE}/people/")
 for k in GU:
