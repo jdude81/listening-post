@@ -6,7 +6,7 @@ How a photo is chosen, so a page never shows the wrong face or an image we may n
 - Only the image Wikidata lists as the person's own picture (property P18). These live on Wikimedia Commons,
   which only accepts free licenses, and the license is checked again here.
 - The person is found through their English Wikipedia article. A guests.json entry can pin it with
-  "wp": "Article title" or a Wikidata item with "wd": "Q123", or turn photos off with "wp": "" (someone with no
+  "wp": "Article title", a Commons file with "img": "File name.jpg", or a Wikidata item with "wd": "Q123", or turn photos off with "wp": "" (someone with no
   article, or whose identity is disputed).
   Without a pin, the article must have exactly the person's name, its Wikidata item must be a human, and its
   opening must mention UFOs or UAP, so a namesake (a different Chris Roberts) is never picked up.
@@ -43,6 +43,7 @@ def text(s): return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", s or "")
 
 
 def find(key, person):
+    if person.get("img"): return image(person["img"], person["n"])  # a pinned Commons file, e.g. an official portrait
     if person.get("wd"): return pick(person["wd"], person["n"])
     pinned = "wp" in person
     title = person["wp"] if pinned else TITLES.sub("", person["n"])
@@ -63,7 +64,11 @@ def pick(qid, label):
         return None, f"{qid} is not a person"
     imgs = [c["mainsnak"]["datavalue"]["value"] for c in claims.get("P18", []) if "datavalue" in c["mainsnak"]]
     if not imgs: return None, "Wikidata has no picture for them"
-    info = wp(action="query", titles="File:" + imgs[0], prop="imageinfo", iiprop="url|extmetadata", iiurlwidth=480)["query"]["pages"][0]["imageinfo"][0]
+    return image(imgs[0], label)
+
+
+def image(file, label):
+    info = wp(action="query", titles="File:" + file, prop="imageinfo", iiprop="url|extmetadata", iiurlwidth=480)["query"]["pages"][0]["imageinfo"][0]
     m = info["extmetadata"]
     lic = text(m.get("LicenseShortName", {}).get("value"))
     if not FREE.match(lic): return None, f"license {lic!r} is not one we reuse"
