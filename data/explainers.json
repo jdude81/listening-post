@@ -4,7 +4,7 @@
   "s": "UAP Disclosure Act",
   "q": "What is the UAP Disclosure Act, and did it pass?",
   "dk": "The UAP Disclosure Act is a proposed law, first written by Senators Chuck Schumer and Mike Rounds in 2023, that would force the U.S. government to gather its records on unidentified anomalous phenomena (UAP, the official term for UFOs) and release them on a schedule, overseen by an independent review board. Only a weakened piece of it has ever become law: a 2023 requirement that agencies send UAP records to the National Archives. The full version, with the review board and the power to take over any recovered materials, has been stripped from the annual defense bill every year since, including the fiscal 2027 bill in December 2026.",
-  "u": "2026-12-21",
+  "u": "2026-12-28",
   "sec": [
    {"h": "What the act would do", "p": [
     "The bill is modeled on the 1992 law that forced the release of records on President Kennedy's assassination. It starts from a presumption that UAP records should be public, and puts the burden on agencies to justify keeping anything secret.",
@@ -21,7 +21,7 @@
    ]},
    {"h": "Where it stands now", "p": [
     "In July 2026 the House, for the first time, adopted the full act as part of its own defense bill, through an amendment from Rep. Burlison. In the Senate, Schumer and Rounds filed it again in June 2026, but it never got a vote. The compromise defense bill released on December 8, 2026 left it out entirely.",
-    "That compromise bill then failed in the House three times in about a week over unrelated disputes, the last on December 16, 2026, so as of December 21 there is no fiscal 2027 defense law at all. Separately, the administration has been releasing UAP files on its own since May 2026 through the Pentagon's war.gov/ufo site, which is a policy choice rather than a legal requirement and could be changed by a future administration."
+    "That compromise bill then failed in the House three times in about a week over unrelated disputes, the last on December 16, 2026, and on December 20 the Senate fell four votes short of the 60 it needed to take it up before adjourning for the year. Unless a bill is enacted before this Congress ends on January 3, 2027, both chambers' versions expire, including the House bill that carried the full act, and supporters would have to start over in a new Congress that Democrats will control. The incoming House Oversight chair, Rep. Robert Garcia, has said the committee's UAP inquiry will continue, but not yet where it will sit. Separately, the administration has been releasing UAP files on its own since May 2026 through the Pentagon's war.gov/ufo site, which is a policy choice rather than a legal requirement and could be changed by a future administration."
    ]}
   ],
   "tl": [
@@ -32,10 +32,11 @@
    {"d": "2026-06-24", "x": "Schumer files the act as an amendment to the Senate's fiscal 2027 defense bill. It never gets a vote."},
    {"d": "2026-07-22", "x": "The House adopts Burlison's amendment, the full act, and passes its defense bill 216 to 212."},
    {"d": "2026-12-08", "x": "The negotiated House-Senate defense bill is released without the act."},
-   {"d": "2026-12-16", "x": "The House rejects the defense bill for a third time, over issues unrelated to UAP."}
+   {"d": "2026-12-16", "x": "The House rejects the defense bill for a third time, over issues unrelated to UAP."},
+   {"d": "2026-12-20", "x": "The Senate falls four votes short of advancing the defense bill, 56 to 42, and leaves it for the next Congress."}
   ],
   "faq": [
-   {"q": "Is the UAP Disclosure Act law?", "a": "Not in full. A smaller piece became law in December 2023, creating a UAP records collection at the National Archives. The independent review board and the power to take over recovered materials have never passed."},
+   {"q": "Is the UAP Disclosure Act law?", "a": "Not in full. A smaller piece became law in December 2023, creating a UAP records collection at the National Archives. The independent review board and the power to take over recovered materials have never passed, and the 2026 House bill that included them expires when this Congress ends on January 3, 2027."},
    {"q": "Who wrote the UAP Disclosure Act?", "a": "Senate Democratic leader Chuck Schumer and Republican Senator Mike Rounds introduced it in July 2023. In the House, Rep. Eric Burlison has led the effort since 2025."},
    {"q": "Why was it removed from the NDAA?", "a": "It has been dropped each year in closed House-Senate negotiations with no recorded votes. Supporters blame resistance from the Pentagon and intelligence agencies; no official has publicly taken responsibility."},
    {"q": "What is the review board?", "a": "A proposed panel of nine people, appointed by the president and confirmed by the Senate, that would decide which UAP records can stay classified, with power to demand records from agencies."},
@@ -47,7 +48,9 @@
    {"n": "DefenseScoop: UAP provisions in the fiscal 2026 defense bill", "u": "https://defensescoop.com/2025/12/10/uap-ufo-military-intercepts-north-america-fy-2026-ndaa/"},
    {"n": "Rep. Eric Burlison: House adopts UAP disclosure amendment", "u": "https://burlison.house.gov/media/press-releases/house-adopts-burlison-amendment-establishing-uap-disclosure-framework"},
    {"n": "New Space Economy: fiscal 2027 defense bill drafts omit the act", "u": "https://newspaceeconomy.ca/2026/12/11/uap-disclosure-act-omitted-fy-2027-defense-bill-drafts/"},
-   {"n": "Roll Call: NDAA is knocked down again in the House", "u": "https://rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house"}
+   {"n": "Roll Call: NDAA is knocked down again in the House", "u": "https://rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house"},
+   {"n": "Defense News: defense bill stalls in Senate, leaving it for Democratic-controlled Congress", "u": "https://www.defensenews.com/congress/budget/2026/12/21/defense-bill-stalls-in-senate-leaving-it-for-democratic-controlled-congress/"},
+   {"n": "Ask a Pol UAP: Garcia promises to continue UFO investigation", "u": "https://www.askapoluaps.com/p/garcia-promises-to-continue-ufo-investigation"}
   ],
   "t": ["congress", "records"],
   "th": ["disclosure-act", "house-inquiry"],
@@ -474,5 +477,126 @@
    "aaro",
    "uap-disclosure-act"
   ]
+ },
+ "luis-elizondo": {
+  "n": "Luis Elizondo, explained",
+  "s": "Luis Elizondo",
+  "q": "Who is Luis Elizondo, and what does he claim?",
+  "dk": "Luis Elizondo is a former Army soldier and Defense Department intelligence officer who left the Pentagon in October 2017 and became one of the best-known public voices on UFOs, or UAP. He says he led AATIP, a Pentagon effort that looked into UAP, and he helped bring the Navy's UFO videos to the public that December. The Pentagon has said at different times that he led the program and that he had no responsibilities in it, so his exact role is still disputed. In a bestselling 2024 book and in sworn testimony to Congress that year, he claimed the U.S. runs secret programs to recover and study craft that were not made by humans. Those claims are unverified, and the Pentagon says it has found no verifiable evidence for them.",
+  "u": "2026-12-28",
+  "sec": [
+   {"h": "Who he is", "p": [
+    "Elizondo was born in Texas and studied microbiology and immunology at the University of Miami. He joined the U.S. Army in 1995 and later worked as a civilian intelligence officer, running military intelligence operations in places including Afghanistan, South America and the Guantanamo Bay detention center.",
+    "In 2008 he moved to the Pentagon, in the office of the Under Secretary of Defense for Intelligence, where he stayed until his resignation took effect on October 4, 2017. In his written testimony to Congress in 2024, he said his last job was managing a highly classified Special Access Program for the White House and National Security Council."
+   ]},
+   {"h": "AATIP and the dispute over his role", "p": [
+    "On December 16, 2017, The New York Times, The Washington Post and Politico revealed that the Pentagon had spent about $22 million on a program, pushed by Senator Harry Reid, that looked at unexplained aerial threats. Elizondo was presented as its leader, and a Pentagon spokeswoman, Dana White, confirmed that to Politico at the time.",
+    "The Pentagon later changed its account. In June 2019 spokesman Christopher Sherwood told The Intercept that Elizondo had no responsibilities for AATIP while in his office, and said he could not confirm the earlier statement. Elizondo's resignation letter to Defense Secretary Jim Mattis does not mention the program. Harry Reid backed Elizondo's account in a 2021 letter, while a memo by Garry Reid, a senior Pentagon intelligence official, said Elizondo had exaggerated his role.",
+    "AARO's 2024 historical report did not name Elizondo. It said the AATIP name was used interchangeably with AAWSAP, the official intelligence contract, and that after the contract ended in 2012 the name was used by an informal group of UAP-interested staff with no budget or dedicated personnel."
+   ]},
+   {"h": "The videos and To The Stars", "p": [
+    "Elizondo said he resigned to protest excessive secrecy and internal opposition to studying UAP. Days later he joined To The Stars Academy of Arts and Sciences, the company co-founded by musician Tom DeLonge, and he helped bring the Navy's UFO videos, later known as FLIR1, Gimbal and GoFast, to reporters.",
+    "The Pentagon later said the videos had not been formally cleared for public release, though a review found they were not classified. Elizondo and former Pentagon official Christopher Mellon left To The Stars in late 2020 and lobbied Congress for UAP transparency; a 2023 report credited them with pushing the provision that created AARO."
+   ]},
+   {"h": "What he claims", "p": [
+    "In May 2021 Elizondo filed a complaint with the Defense Department's inspector general alleging a coordinated campaign by senior Pentagon officials to discredit him, including disinformation, reprisal and threats. He named officials including Garry Reid and public affairs officer Susan Gough. The inspector general opened several cases, and records about them have come out through public records requests through 2025, but no final finding has been made public.",
+    "His memoir, Imminent, published in August 2024, debuted at number one on The New York Times best-seller list. In it he claims that non-human bodies have been recovered from crash sites, including four from Roswell, and that a secret group of officials and contractors has run crash retrievals for decades. He also describes taking part in remote viewing work.",
+    "On November 13, 2024, he testified under oath to a House Oversight subcommittee that the U.S. has secret programs to retrieve and reverse-engineer UAP, that technology not made by any government is monitoring sensitive military sites, and that the U.S. and some rivals are in a hidden arms race over it. He said signed agreements limit what he can say in public. None of these claims has been confirmed by an official record."
+   ]},
+   {"h": "What officials say and where it stands", "p": [
+    "The Pentagon's position, set out in AARO's March 2024 historical report and repeated after the 2024 hearing, is that it has found no verifiable evidence of extraterrestrial technology or of any program to recover or reverse-engineer it.",
+    "Elizondo has kept speaking publicly and has announced a second book, Reckoning. In September 2026 the Pentagon posted the research papers of AAWSAP, the official program behind the AATIP name, on its war.gov/ufo site."
+   ]}
+  ],
+  "tl": [
+   {"d": "1995", "x": "Elizondo enlists in the U.S. Army."},
+   {"d": "2008", "x": "He joins the office of the Under Secretary of Defense for Intelligence at the Pentagon."},
+   {"d": "2017-10-04", "x": "His resignation from the Pentagon takes effect."},
+   {"d": "2017-12-16", "x": "News reports reveal the Pentagon's UFO program and name Elizondo as its leader; the Navy videos are published."},
+   {"d": "2019-06", "x": "A Pentagon spokesman says Elizondo had no responsibilities for AATIP."},
+   {"d": "2021-05", "x": "His complaint to the Defense Department inspector general, alleging a campaign to discredit him, becomes public."},
+   {"d": "2024-08-20", "x": "His memoir Imminent is published."},
+   {"d": "2024-11-13", "x": "He testifies to a House Oversight subcommittee that the U.S. runs secret UAP retrieval programs."},
+   {"d": "2026-09-18", "x": "The Pentagon posts the AAWSAP research papers at war.gov/ufo."}
+  ],
+  "faq": [
+   {"q": "Did Luis Elizondo really run AATIP?", "a": "He says he did, and a Pentagon spokeswoman confirmed it in 2017. In 2019 the Pentagon said he had no responsibilities for the program, and no public record has settled the question."},
+   {"q": "Why did Luis Elizondo leave the Pentagon?", "a": "He resigned in October 2017, saying he was protesting excessive secrecy and internal opposition to taking UAP seriously. He joined Tom DeLonge's To The Stars Academy days later."},
+   {"q": "What is his book Imminent about?", "a": "It is his account of working on UAP inside the Pentagon. It claims non-human bodies and craft have been recovered and hidden for decades. Those claims are unverified."},
+   {"q": "What did Elizondo tell Congress?", "a": "At a November 2024 House hearing he said under oath that the U.S. secretly retrieves and studies UAP and that non-human technology watches sensitive military sites. He did not present public evidence, citing secrecy agreements."},
+   {"q": "Has the Pentagon confirmed any of his claims?", "a": "No. The Pentagon and AARO say they have found no verifiable evidence of alien technology or of programs to recover it."}
+  ],
+  "src": [
+   {"n": "Wikipedia: Luis Elizondo", "u": "https://en.wikipedia.org/wiki/Luis_Elizondo"},
+   {"n": "NPR: Secret Pentagon program spent millions to research UFOs (2017)", "u": "https://www.npr.org/sections/thetwo-way/2017/12/17/571446881/secret-pentagon-program-spent-millions-to-research-ufos"},
+   {"n": "The Intercept: the Pentagon on Elizondo's AATIP role (2019)", "u": "https://theintercept.com/2019/06/01/ufo-unidentified-history-channel-luis-elizondo-pentagon/"},
+   {"n": "The Black Vault: Elizondo's inspector general complaint, document archive", "u": "https://www.theblackvault.com/documentarchive/the-dod-inspector-general-complaint-of-luis-elizondo-a-document-archive/"},
+   {"n": "AP review of Imminent (via KQED)", "u": "https://kqed.org/arts/13962929/a-former-pentagon-insider-reveals-all-he-knows-about-ufos-in-new-book"},
+   {"n": "House Oversight: Elizondo written testimony, November 2024 (PDF)", "u": "https://oversight.house.gov/wp-content/uploads/2024/11/Written-Testimony-Elizondo.pdf"},
+   {"n": "NPR: 2024 House UAP hearing", "u": "https://www.npr.org/2024/11/13/nx-s1-5189426/ufo-uap-hearing-congress-2024"},
+   {"n": "AARO historical record report, volume 1, March 2024 (PDF)", "u": "https://man.fas.org/eprint/dod-uap-v1.pdf"}
+  ],
+  "t": ["ttsa", "retrievals", "congress"],
+  "th": ["whistleblower-reprisals", "navy-videos"],
+  "ex": ["aatip", "navy-ufo-videos", "david-grusch"]
+ },
+ "aatip": {
+  "n": "AATIP and AAWSAP, the Pentagon's earlier UFO programs, explained",
+  "s": "AATIP and AAWSAP",
+  "q": "What were AATIP and AAWSAP, and did the Pentagon really study UFOs?",
+  "dk": "AAWSAP, the Advanced Aerospace Weapon System Applications Program, was a Defense Intelligence Agency contract that Congress funded with $22 million at the urging of Senator Harry Reid; it ran from about 2008 to 2012. On paper it studied possible future aerospace threats, but its contractor, a company owned by businessman Robert Bigelow, also collected UFO reports and looked into strange events at a Utah ranch. AATIP, the Advanced Aerospace Threat Identification Program, is a name used for the same effort and, after the contract ended, for an informal Pentagon UFO interest group with no budget. Both became public in December 2017, and the Pentagon has given conflicting accounts of what they did. AARO says the program found no evidence of alien technology, and in 2026 the Pentagon posted 37 of its research papers on war.gov/ufo.",
+  "u": "2026-12-28",
+  "sec": [
+   {"h": "How it started", "p": [
+    "Senate Majority Leader Harry Reid of Nevada started the effort, with support from Senators Ted Stevens and Daniel Inouye, after encouragement from his friend Robert Bigelow, a Las Vegas businessman with a long interest in UFOs. Congress provided $22 million in the fiscal 2008 and 2010 defense spending bills for the Defense Intelligence Agency to study foreign advanced aerospace threats far into the future.",
+    "DIA put the work out for bid in 2008 under the name AAWSAP, and Bigelow Aerospace Advanced Space Studies, known as BAASS, won the contract. DIA scientist James Lacatski managed it and later co-wrote a book about it, Skinwalkers at the Pentagon."
+   ]},
+   {"h": "What it actually did", "p": [
+    "The contract called for research in 12 areas, such as advanced propulsion, unusual materials and ways to make aircraft harder to detect. The best-known result is a set of 38 Defense Intelligence Reference Documents, papers by outside scientists on topics like warp drives, wormholes, antigravity and invisibility cloaking, including one on injuries people reported after close encounters.",
+    "According to AARO's 2024 historical report, UFO research was not in the contract's statement of work, but the contractor did it anyway with the support of DIA's program manager. It reviewed old Project Blue Book cases, sent teams to interview witnesses, proposed labs to examine recovered materials, and studied reported shadow figures, creatures and other paranormal events on a Utah property owned by the contractor's head. BAASS also produced a long report on its first ten months that has not been released."
+   ]},
+   {"h": "One name, two meanings", "p": [
+    "AARO says the names AAWSAP and AATIP were used interchangeably, even in official papers, but that AATIP was never an official Defense Department program. After the contract ended, some staff with an interest in UAP kept using the AATIP name for an informal group with no budget or staff of its own. To The Stars, the company Luis Elizondo joined, has said he took over as AATIP's director in 2010; the Pentagon has said he had no responsibilities for it.",
+    "In June 2009 Reid asked the Deputy Defense Secretary to make the program a Special Access Program, a tightly restricted secret category. The request was turned down on the advice of the Pentagon's intelligence chief, James Clapper. DIA ended the contract in 2012, and AARO says the agency judged that it lacked merit. Its supporters then pitched a follow-on to the Department of Homeland Security, called Kona Blue, which was also rejected."
+   ]},
+   {"h": "Going public, and the Pentagon's changing story", "p": [
+    "The program became public on December 16, 2017, in reports by The New York Times, The Washington Post and Politico, along with the first Navy UFO videos. In January 2019 DIA released the titles of the 38 research papers after a public records request.",
+    "In June 2019 a Pentagon spokesman told The Intercept that AATIP did look into unidentified aerial phenomena. In December 2019 the Pentagon called that statement inaccurate, said neither program was about UAP, and described AAWSAP as a contract for technical reports. AARO's 2024 report gave a third picture: the contractor did do UFO work, but AARO found no substantive casework, said the papers were exploratory and never properly peer reviewed, and found no evidence of any recovered alien technology."
+   ]},
+   {"h": "Where it stands now", "p": [
+    "DIA released 37 of the 38 papers in March 2022 in response to public records requests. On September 18, 2026, the Pentagon posted those 37 papers and the contract records in its sixth batch of UFO files at war.gov/ufo, released under a February 2026 presidential order.",
+    "The ten-month report and most of the contractor's case files have not been made public. Former participants, including the authors of Skinwalkers at the Pentagon, say the program found more than the Pentagon has acknowledged; those claims are unverified."
+   ]}
+  ],
+  "tl": [
+   {"d": "2008-09", "x": "DIA issues the AAWSAP contract, won by Robert Bigelow's company BAASS."},
+   {"d": "2009-06-24", "x": "Senator Reid asks the Pentagon to make the program a Special Access Program. The request is declined."},
+   {"d": "2012", "x": "DIA ends the AAWSAP contract."},
+   {"d": "2017-12-16", "x": "News reports reveal the program and publish Navy UFO videos."},
+   {"d": "2019-01-16", "x": "DIA releases the titles of the program's 38 research papers."},
+   {"d": "2019-12", "x": "The Pentagon says an earlier statement that AATIP studied UAP was inaccurate."},
+   {"d": "2022-03-25", "x": "DIA releases 37 of the 38 papers through a public records request."},
+   {"d": "2024-03-08", "x": "AARO's historical report says the contractor did UFO research beyond its contract but found no evidence of alien technology."},
+   {"d": "2026-09-18", "x": "The Pentagon posts the 37 papers and contract records at war.gov/ufo."}
+  ],
+  "faq": [
+   {"q": "What does AATIP stand for?", "a": "Advanced Aerospace Threat Identification Program. Its official counterpart, AAWSAP, stands for Advanced Aerospace Weapon System Applications Program."},
+   {"q": "How much did the Pentagon's UFO program cost?", "a": "About $22 million, provided by Congress in the fiscal 2008 and 2010 defense spending bills. The contract ended in 2012."},
+   {"q": "Who ran AATIP?", "a": "DIA scientist James Lacatski managed the AAWSAP contract. Luis Elizondo says he later led AATIP; the Pentagon said in 2019 that he had no responsibilities for it."},
+   {"q": "Did AATIP find evidence of aliens?", "a": "Not according to the Pentagon. AARO's 2024 report found no evidence of alien technology and said the program's papers were exploratory. Former participants who say otherwise have not shown public proof."},
+   {"q": "Can I read the AAWSAP documents?", "a": "Yes. Since September 2026, 37 of the 38 research papers and the contract records are posted at war.gov/ufo."}
+  ],
+  "src": [
+   {"n": "Wikipedia: Advanced Aerospace Threat Identification Program", "u": "https://en.wikipedia.org/wiki/AATIP"},
+   {"n": "AARO historical record report, volume 1, March 2024 (PDF)", "u": "https://man.fas.org/eprint/dod-uap-v1.pdf"},
+   {"n": "The Black Vault: AAWSAP documentation", "u": "https://www.theblackvault.com/documentarchive/the-advanced-aerospace-weapon-system-applications-program-aawsap-documentation/"},
+   {"n": "The Black Vault: the Pentagon corrects the record on AATIP (2019)", "u": "https://www.theblackvault.com/documentarchive/the-pentagon-corrects-record-on-secret-ufo-program-2019/amp"},
+   {"n": "The Intercept: the Pentagon on AATIP and Elizondo (2019)", "u": "https://theintercept.com/2019/06/01/ufo-unidentified-history-channel-luis-elizondo-pentagon/"},
+   {"n": "NPR: Secret Pentagon program spent millions to research UFOs (2017)", "u": "https://www.npr.org/sections/thetwo-way/2017/12/17/571446881/secret-pentagon-program-spent-millions-to-research-ufos"},
+   {"n": "Gray News: Pentagon releases UFO files including documents from a secretive program (Sept. 2026)", "u": "https://www.hawaiinewsnow.com/2026/09/19/pentagon-releases-another-batch-ufo-files-including-documents-secretive-government-program/"}
+  ],
+  "t": ["records", "skinwalker", "congress", "ttsa"],
+  "th": ["pursue-files"],
+  "ex": ["luis-elizondo", "aaro", "navy-ufo-videos"]
  }
 }
