@@ -653,6 +653,9 @@ for k in PPAGE:
 redirect("guests", f"{SITE}/people/")
 for k in GU:
     if guest_eps(k): redirect(f"guests/{k}", f"{SITE}/{p_url(k, '')}")
+# someone whose page became an explainer keeps their old /people/<key>/ address, forwarding to it
+for k in GU:
+    if GU[k].get("ex"): redirect(f"people/{k}", f"{SITE}/explainers/{GU[k]['ex']}/")
 
 # ---------- news page ----------
 P = "../"
