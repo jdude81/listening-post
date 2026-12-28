@@ -20,11 +20,11 @@ and needs three repository secrets, all printed by the one-time sign-in script s
 X_CLIENT_ID, X_REFRESH_TOKEN and X_TOKEN_KEY. The renewed sign-in is kept encrypted in
 social/x_token.enc. Standard library plus the openssl command.
 """
-import hashlib, json, os, sys, urllib.error, urllib.request, uuid
+import json, os, sys, urllib.error, urllib.request, uuid
 from urllib.parse import urlencode
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from post_common import HERE, ROOT, check, config, load, next_draft, now_et, record, split  # noqa: E402
+from post_common import HERE, ROOT, check, config, decrypt, encrypt, load, next_draft, now_et, record, split, token_seed  # noqa: E402
 
 STATE_PATH = os.path.join(HERE, "x_state.json")
 TWEETS, MEDIA = "https://api.x.com/2/tweets", "https://api.x.com/2/media/upload"
@@ -61,24 +61,11 @@ def x_text(draft_text, kind=""):
 # the X_TOKEN_KEY secret) and committed by the workflow. When the X_REFRESH_TOKEN secret is
 # replaced (a fresh sign-in), the file is ignored and the secret is used again.
 
-def _seed(tok):
-    return hashlib.sha256(tok.encode()).hexdigest()[:16]
-
-
-def _openssl(args, data, key):
-    import subprocess
-    r = subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-a", "-A", *args, "-pass", "env:X_TOKEN_KEY"],
-                       input=data, capture_output=True, env={**os.environ, "X_TOKEN_KEY": key})
-    if r.returncode:
-        raise RuntimeError(f"openssl failed: {r.stderr.decode(errors='replace')[:200]}")
-    return r.stdout
-
-
 def current_refresh_token(secret_tok, key):
     if os.path.exists(TOKEN_PATH):
         try:
-            saved = json.loads(_openssl(["-d"], open(TOKEN_PATH, "rb").read(), key))
-            if saved.get("seed") == _seed(secret_tok):
+            saved = json.loads(decrypt(open(TOKEN_PATH, "rb").read(), key))
+            if saved.get("seed") == token_seed(secret_tok):
                 return saved["token"]
         except (RuntimeError, ValueError, KeyError):
             print("Couldn't read the saved X sign-in; using the X_REFRESH_TOKEN secret.")
@@ -87,7 +74,7 @@ def current_refresh_token(secret_tok, key):
 
 def save_refresh_token(tok, secret_tok, key):
     with open(TOKEN_PATH, "wb") as f:
-        f.write(_openssl(["-salt"], json.dumps({"seed": _seed(secret_tok), "token": tok}).encode(), key) + b"\n")
+        f.write(encrypt(json.dumps({"seed": token_seed(secret_tok), "token": tok}).encode(), key) + b"\n")
 
 
 def access_token(client_id, secret_tok, key):

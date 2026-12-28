@@ -5,7 +5,9 @@ name: Social posts
 # Drafts go to social/queue.json with a picture in assets/cards/post-<id>.png.
 # Then social/x_post.py (X, picture and no link) and social/bsky_post.py (Bluesky, with a link
 # card) check the draft automatically and post it only where social/config.json says "live".
-# Results are kept in social/x_state.json and social/bsky_state.json.
+# social/instagram.py turns quote and check-in drafts into a tall picture post with an AI illustration
+# (assets/ig/<id>.jpg) and posts it once uapdate.com serves the picture.
+# Results are kept in social/x_state.json, social/bsky_state.json and social/ig_state.json.
 on:
   schedule:
     - cron: "40 13 * * *"   # daily, about 8:40 a.m. Eastern, after the morning check
@@ -45,13 +47,33 @@ jobs:
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
         run: python social/bsky_post.py
+      - name: Make the Instagram picture
+        if: always()
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python social/instagram.py make
       - name: Save the draft and what went out
         if: always()
         run: |
           git config user.name "uapdate-bot"
           git config user.email "actions@users.noreply.github.com"
-          for f in social/queue.json social/x_state.json social/bsky_state.json social/x_token.enc assets/cards; do [ -e "$f" ] && git add "$f"; done
+          for f in social/queue.json social/x_state.json social/bsky_state.json social/x_token.enc social/ig_state.json assets/cards assets/ig; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet && exit 0
           git commit -m "Social post: $(TZ=America/New_York date +%F)"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
           exit 1
+      # Instagram fetches the picture from uapdate.com, so this waits for GitHub Pages to publish it.
+      - name: Post to Instagram
+        if: always()
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_TOKEN_KEY: ${{ secrets.IG_TOKEN_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          python social/instagram.py post || status=$?
+          for f in social/ig_state.json social/ig_token.enc; do [ -e "$f" ] && git add "$f"; done
+          if ! git diff --cached --quiet; then
+            git commit -m "Instagram: $(TZ=America/New_York date +%F)"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi
+          exit ${status:-0}

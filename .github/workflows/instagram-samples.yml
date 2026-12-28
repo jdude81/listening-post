@@ -1,0 +1,46 @@
+name: Instagram samples
+
+# On a pull request that changes the Instagram picture code, makes sample posts (picture + caption)
+# with real AI illustrations into assets/ig/samples/ and commits them to the pull request's branch,
+# so the look can be judged before anything posts. Needs the GEMINI_API_KEY secret (without it the
+# samples use a plain starfield). Nothing is posted to Instagram.
+on:
+  pull_request:
+    paths: [social/instagram.py, .github/workflows/instagram-samples.yml]
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Draft ids, space-separated"
+        default: "quote-dolan quote-weir quote-burlison"
+
+permissions:
+  contents: write
+
+jobs:
+  samples:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      IDS: ${{ inputs.ids || 'quote-dolan quote-weir quote-burlison' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - name: Make samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python social/instagram.py samples $IDS
+      - name: Commit samples to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add assets/ig/samples
+          git diff --cached --quiet && exit 0
+          git commit -m "Instagram samples"
+          git push origin "HEAD:$BRANCH"
