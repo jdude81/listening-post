@@ -43,6 +43,15 @@
    "uri": "at://did:plc:zynx4wnbtkjcbgr3j2egurdf/app.bsky.feed.post/3n5sudoydyu2x"
   }
  ],
- "skipped": [],
+ "skipped": [
+  {
+   "id": "quote-betty-hill-tape",
+   "day": "2026-12-30",
+   "at": "2026-12-30T09:30:43-05:00",
+   "why": [
+    "states a claim too strongly or hypes it ('proof')"
+   ]
+  }
+ ],
  "errors": []
 }
