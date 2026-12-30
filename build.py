@@ -179,6 +179,8 @@ def news_item(n, P, eps=True, solo=False):
 EX = json.load(open("data/explainers.json", encoding="utf-8")) if os.path.exists("data/explainers.json") else {}
 
 # ---------- people ----------
+# Optional "st" on a person, explainer or news brief is its search title: the <title> Google shows,
+# written around what people search for. The on-page heading stays "n"/"h".
 # data/guests.json lists everyone with a people page: podcast guests, and people our episodes and news talk about.
 # n name, d one neutral sentence on their part in the story, optional m (other names they go by in our text, e.g. a
 # surname), ex (an explainer that is their page), sh (a show they host: its episodes are theirs, not mentions).
@@ -644,7 +646,7 @@ for k in PPAGE:
     secs = guest + news_html + pods if l else news_html + pods
     ld = {"@context": "https://schema.org", "@type": "ProfilePage", "url": f"{SITE}/people/{k}/",
           "mainEntity": {"@type": "Person", "name": v["n"], "description": v["d"], **({"image": f"{SITE}/{PH[k]['f']}"} if k in PH else {})}}
-    page(f"people/{k}/", f"{v['n']}: what UFO podcasts and news say | {NAME}",
+    page(f"people/{k}/", f"{v.get('st') or v['n'] + ': UFO podcasts and news, summarized'} | {NAME}",
          short(f"{v['d']} Every podcast episode and news brief that discusses {v['n']}, summarized with sources."),
          f'<section class="pg"><div class="crumb"><a href="{P}people/">People</a></div><div class="kick">{"Guest" if l and not (pe or pn) else "Person"}</div>'
          f'<div class="phd">{avatar(k, P, "av avl")}<div><h1>{esc(v["n"])}</h1><p>{esc(v["d"])}</p><div class="meta">{p_meta(k)}</div>{host}</div></div>'
@@ -687,7 +689,7 @@ for i, n in enumerate(NW):
             + (f'<h2>Background</h2><ul>' + "".join(f'<li><a href="{P}explainers/{k}/">{esc(EX[k]["n"])}</a></li>' for k in ex_for(n.get("t", []), n.get("th", []))[:3]) + '</ul>' if ex_for(n.get("t", []), n.get("th", [])) else "")
             + (f'<h2>People in this story</h2><ul>' + "".join(f'<li><a href="{p_url(k, P)}">{esc(GU[k]["n"])}</a> <span class="meta">· {esc(short(GU[k]["d"], 110))}</span></li>' for k in people_in(n)) + '</ul>' if people_in(n) else "")
             + (f'<h2>More news</h2><ul>{ml}</ul>' if ml else "") + '</section>')
-    page(f"news/{n['id']}/", f"{n['h']} | {NAME}", short(n["x"]), body, "news", P, og_image=card_url(f"news-{n['id']}"), og_type="article", jsonld=news_ld(n), foot_sub=False)
+    page(f"news/{n['id']}/", f"{n.get('st') or n['h']} | {NAME}", short(n["x"]), body, "news", P, og_image=card_url(f"news-{n['id']}"), og_type="article", jsonld=news_ld(n), foot_sub=False)
 
 # ---------- explainers ----------
 P = "../"
@@ -730,7 +732,7 @@ for k, v in EX.items():
          "dateModified": v["u"], "author": {"@type": "Organization", "name": NAME, "url": SITE + "/"},
          "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"}, "citation": [x["u"] for x in v["src"]]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in v["faq"]]}]}
-    page(f"explainers/{k}/", f"{v['n']} | {NAME}", short(v["dk"]), body, "explainers", P, og_image=card_url(f"ex-{k}"), og_type="article", jsonld=ld, foot_sub=False)
+    page(f"explainers/{k}/", f"{v.get('st') or v['n']} | {NAME}", short(v["dk"]), body, "explainers", P, og_image=card_url(f"ex-{k}"), og_type="article", jsonld=ld, foot_sub=False)
 
 # ---------- search: one page, and search/index.json that assets/search.js reads in the browser ----------
 # Each entry: k kind, h title, u url (from the site root), d date, s snippet shown in results, x more text to match.
