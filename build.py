@@ -586,8 +586,9 @@ pod_col = (f'<div class="col"><div class="colh"><h2>The podcasts</h2><a href="po
 xo_html = (f'<section class="xos"><div class="colh"><h2>Where the news meets the podcasts</h2></div>'
            f'<p class="meta" style="margin:0 0 12px">Stories that are making news and being discussed on the shows, side by side.</p>'
            f'<div class="xol">{"".join(xo_card(k, P) for k in XO)}</div></section>') if XO else ""
+# newest or freshly updated first, so a quiet-day piece shows up on the home page
 xhome = (f'<section class="more"><div class="colh"><h2>The big stories, explained</h2><a href="explainers/">All explainers</a></div><div class="list">'
-         + "".join(f'<a class="card" href="explainers/{k}/" style="padding:18px;gap:6px"><h3>{esc(v["s"])}</h3><p>{esc(v["q"])}</p></a>' for k, v in EX.items()) + '</div></section>') if EX else ""
+         + "".join(f'<a class="card" href="explainers/{k}/" style="padding:18px;gap:6px"><h3>{esc(v["s"])}</h3><p>{esc(v["q"])}</p></a>' for k, v in sorted(EX.items(), key=lambda kv: kv[1]["u"], reverse=True)) + '</div></section>') if EX else ""
 home = f"""<h1 class="vh">{NAME}: {TAGLINE}</h1>
 <section class="split">{news_col}{signup(P, "top")}{pod_col}</section>
 {xo_html}
