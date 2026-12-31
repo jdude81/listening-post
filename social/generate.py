@@ -32,7 +32,7 @@ HERE = os.path.join(ROOT, "social")
 QUEUE = os.path.join(HERE, "queue.json")
 SITE_CFG = json.load(open(os.path.join(ROOT, "site.json"), encoding="utf-8"))
 SITE = f"https://{SITE_CFG['domain']}" if SITE_CFG.get("domain") else SITE_CFG["github_pages"]
-SHOWS = {"area52": "Area52", "aa": "American Alchemy", "ted": "Third Eye Drops", "weap": "Weaponized", "rc": "Reality Check"}
+SHOWS = {"area52": "Area52", "aa": "American Alchemy", "ted": "Third Eye Drops", "weap": "Weaponized", "rc": "Reality Check", "tup": "That UFO Podcast", "sits": "Somewhere in the Skies"}
 EV = {"claim": "Unsourced claim", "secondhand": "Secondhand account", "firsthand": "Firsthand account",
       "documents": "Documents cited", "official": "Official record", "disputed": "Disputed"}
 FRESH_DAYS = 7  # a story or brief older than this is no longer news enough to post

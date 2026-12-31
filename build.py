@@ -35,14 +35,20 @@ SH = {  # the order here is the order shows appear on the site
  "weap": dict(ap="https://podcasts.apple.com/us/podcast/weaponized-with-jeremy-corbell-george-knapp/id1664299388", c="#a4161a", n="Weaponized", h="Jeremy Corbell & George Knapp",
    d="Investigative show from two longtime UFO journalists, focused on whistleblowers, footage and government records."),
  "rc": dict(ap="https://podcasts.apple.com/us/podcast/reality-check-with-ross-coulthart/id1837783062", c="#0f6e6b", n="Reality Check", h="Ross Coulthart",
-   d="NewsNation's UAP show from investigative journalist Ross Coulthart: interviews, reporting and listener Q&As on disclosure and whistleblower claims.")
+   d="NewsNation's UAP show from investigative journalist Ross Coulthart: interviews, reporting and listener Q&As on disclosure and whistleblower claims."),
+ "tup": dict(ap="https://podcasts.apple.com/us/podcast/that-ufo-podcast/id1511121397", c="#c2410c", n="That UFO Podcast", h="Andy McGrillen",
+   d="UK-based show with several episodes a week: long interviews with researchers and witnesses, plus regular UFO news roundups and panel discussions."),
+ "sits": dict(ap="https://podcasts.apple.com/us/podcast/somewhere-in-the-skies/id1227858637", c="#3a5a40", n="Somewhere in the Skies", h="Ryan Sprague",
+   d="Long-running show from author Ryan Sprague: interviews on UFO cases and the disclosure debate, plus storytelling episodes on classic encounters.")
 }
 EM = {
  "area52": '<circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="6"/><path d="M100 48 L150 138 H50 Z" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="108" r="10" fill="#fff"/>',
  "aa": '<circle cx="100" cy="100" r="72" fill="none" stroke="#fff" stroke-width="5"/><path d="M100 30 L161 136 H39 Z" fill="none" stroke="#fff" stroke-width="5"/><rect x="58" y="58" width="84" height="84" fill="none" stroke="#fff" stroke-width="5"/><circle cx="100" cy="112" r="26" fill="none" stroke="#fff" stroke-width="5"/>',
  "ted": '<path d="M24 100 Q100 30 176 100 Q100 170 24 100 Z" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="28" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="11" fill="#fff"/><path d="M100 150 q-10 18 0 30 q10-12 0-30z" fill="#fff"/>',
  "weap": '<circle cx="100" cy="100" r="64" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="30" fill="none" stroke="#fff" stroke-width="6"/><path d="M100 14 V64 M100 136 V186 M14 100 H64 M136 100 H186" stroke="#fff" stroke-width="6"/>',
- "rc": '<circle cx="86" cy="86" r="52" fill="none" stroke="#fff" stroke-width="6"/><path d="M124 124 L172 172" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M62 88 l16 16 l32 -36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+ "rc": '<circle cx="86" cy="86" r="52" fill="none" stroke="#fff" stroke-width="6"/><path d="M124 124 L172 172" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M62 88 l16 16 l32 -36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+ "tup": '<circle cx="100" cy="100" r="16" fill="#fff"/><path d="M66 66 a48 48 0 0 0 0 68 M134 66 a48 48 0 0 1 0 68 M42 42 a82 82 0 0 0 0 116 M158 42 a82 82 0 0 1 0 116" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+ "sits": '<path d="M120 40 a62 62 0 1 0 40 104 a50 50 0 1 1 -40 -104 z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle cx="150" cy="60" r="6" fill="#fff"/><circle cx="168" cy="96" r="4" fill="#fff"/><circle cx="58" cy="44" r="4" fill="#fff"/>'
 }
 
 def _join(names): return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names)

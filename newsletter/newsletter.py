@@ -22,7 +22,7 @@ API = "https://api.buttondown.com/v1"
 REVIEW_PATH = os.path.join(ROOT, "newsletter", "review.json")
 _SITE_CFG = json.load(open(os.path.join(ROOT, "site.json"), encoding="utf-8"))
 SITE = f"https://{_SITE_CFG['domain']}" if _SITE_CFG.get("domain") else _SITE_CFG["github_pages"]
-SHOWS = {"area52": "Area52", "aa": "American Alchemy", "ted": "Third Eye Drops", "weap": "Weaponized", "rc": "Reality Check"}
+SHOWS = {"area52": "Area52", "aa": "American Alchemy", "ted": "Third Eye Drops", "weap": "Weaponized", "rc": "Reality Check", "tup": "That UFO Podcast", "sits": "Somewhere in the Skies"}
 FOOTER = ("UAPdate is independent. Briefs and summaries are our own words and do not imply sponsorship or "
           "endorsement by any show. Claims are the speakers' own and are unverified unless we say otherwise; "
           "follow the source links for the originals.")
