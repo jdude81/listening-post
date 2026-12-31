@@ -55,6 +55,14 @@
   "src": "https://commons.wikimedia.org/wiki/File:NBF2024-ernest-cline.jpg",
   "wp": "Ernest Cline"
  },
+ "gary-mckinnon": {
+  "f": "assets/people/gary-mckinnon.jpg",
+  "by": "en:User:Wilsha",
+  "lic": "CC BY-SA 3.0",
+  "licu": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "src": "https://commons.wikimedia.org/wiki/File:Gary_McKinnon.jpg",
+  "wp": "Gary McKinnon"
+ },
  "georges-st-pierre": {
   "f": "assets/people/georges-st-pierre.jpg",
   "by": "Bad intentionz",
@@ -70,6 +78,14 @@
   "licu": "",
   "src": "https://commons.wikimedia.org/wiki/File:Gordon_Cooper_in_Helmet_and_Pressure_Suit_-_GPN-2000-001000.jpg",
   "wp": "Gordon Cooper"
+ },
+ "hal-puthoff": {
+  "f": "assets/people/hal-puthoff.jpg",
+  "by": "CIA",
+  "lic": "Public domain",
+  "licu": "",
+  "src": "https://commons.wikimedia.org/wiki/File:Hal_Puthoff.png",
+  "wp": "Harold E. Puthoff"
  },
  "jacques-vallee": {
   "f": "assets/people/jacques-vallee.jpg",
@@ -118,5 +134,13 @@
   "licu": "",
   "src": "https://commons.wikimedia.org/wiki/File:Rep_Tim_Burchett,_119th_Congress.jpg",
   "wp": "Rep. Tim Burchett"
+ },
+ "tim-gallaudet": {
+  "f": "assets/people/tim-gallaudet.jpg",
+  "by": "United States Department of Commerce",
+  "lic": "Public domain",
+  "licu": "",
+  "src": "https://commons.wikimedia.org/wiki/File:Timothy_Gallaudet_official_photo.jpg",
+  "wp": "Timothy Gallaudet"
  }
 }
