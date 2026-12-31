@@ -1,7 +1,8 @@
 name: Feed check
 
-# Free check of the four watched news feeds (Liberation Times, The Debrief, The Black Vault,
-# NewsNation). Only when a new UAP article appears does it start the "UAPdate breaking news"
+# Free check of the watched news feeds (Liberation Times, The Debrief, The Black Vault, NewsNation,
+# Ask a Pol, New Space Economy, DefenseScoop, war.gov, Rep. Burlison, Congress bills and a Google News
+# search limited to mainstream outlets; see check_feeds.py). Only when a new UAP article appears does it start the "UAPdate breaking news"
 # Claude task, so quiet hours use no Claude usage.
 # Needs the repository secret ROUTINE_FIRE_TOKEN from that task's API trigger. The fire URL is not
 # secret, so it lives here; a ROUTINE_FIRE_URL secret is no longer used.
