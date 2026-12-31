@@ -1,5 +1,18 @@
 [
  {
+  "id": "witness-intimidation-letter-fbi-igs",
+  "d": "2026-12-31",
+  "h": "Burlison's office says five lawmakers asked the FBI and three inspectors general to probe intimidation of UAP witnesses",
+  "x": "Jake Barber, Rep. Eric Burlison's UAP adviser, said in a December 31 video on Burlison's X account that five members of Congress from both parties sent a December 22 letter asking the FBI director and the inspectors general of the Department of War, the CIA and the National Geospatial-Intelligence Agency to investigate alleged threats and reprisals against people who brought UAP information to Congress. The account comes from Barber as reported by Liberation Times; the letter itself has not been published and the agencies have not commented.",
+  "tk": ["Barber said all four recipients had acknowledged the letter by December 28", "He said the letter names 63 people: 50 potential witnesses and 13 current and former officials whose alleged role in reprisals should be examined, and that being named does not mean guilt", "He also said two of the main subjects have recently resigned and that the office is weighing whether federal racketeering law could apply", "All of this is Barber's description of a letter that has not been released; no names, agency responses or evidence have been made public"],
+  "q": ["Classification is not a license to commit a crime", "Jake Barber, in a video on Rep. Burlison's X account, via Liberation Times"],
+  "cn": [{"th": "whistleblower-reprisals", "ev": "claim", "x": "Until now the reprisal story rested on individual accounts, such as Jeremy Corbell's on-air claims that whistleblowers were losing clearances and Dylan Borland's account of how his testimony was handled. This is the first report of members of Congress formally asking investigators to look into it, though only Barber's summary of the letter is public. It also follows Burlison's office's 13 records-preservation requests, the other early step since Barber joined in November."}],
+  "k": "congress",
+  "th": ["whistleblower-reprisals"],
+  "t": ["congress"],
+  "src": [{"n": "Liberation Times", "u": "https://www.liberationtimes.com/home/washington-opened-its-ufo-files-in-2026-then-declined-to-comment-on-them"}]
+ },
+ {
   "id": "barber-adviser-aaro-not-met",
   "d": "2026-12-29",
   "h": "Pentagon says its UAP office has not met Burlison's adviser Jake Barber in that role",
