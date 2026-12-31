@@ -51,7 +51,7 @@ OUT = os.path.join(ROOT, "assets", "ig")
 IG_GRAPH, FB_GRAPH = "https://graph.instagram.com/v26.0", "https://graph.facebook.com/v26.0"
 W, H = 1080, 1350
 LIMIT, KINDS, MAX_AGE_DAYS = 2200, ("quote", "checkin"), 2
-SHOWS = {"area52": "Area52", "aa": "American Alchemy", "ted": "Third Eye Drops", "weap": "Weaponized", "rc": "Reality Check"}
+from generate import SHOWS  # noqa: E402  (show names live in one place: social/generate.py)
 EV = {"claim": "Unsourced claim", "secondhand": "Secondhand account", "firsthand": "Firsthand account",
       "documents": "Documents cited", "official": "Official record", "disputed": "Disputed"}
 DEFAULT_TAGS = "#UAP #UFO #UAPdisclosure #UFOnews #disclosure"
