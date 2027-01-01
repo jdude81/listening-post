@@ -27,6 +27,13 @@
    "at": "2026-12-31T09:30:38-05:00",
    "media": "17921022552506656",
    "link": "https://www.instagram.com/p/Dhncn47FR_L/"
+  },
+  {
+   "id": "quote-weaponized-2026-review",
+   "day": "2027-01-01",
+   "at": "2027-01-01T09:29:59-05:00",
+   "media": "17989674959898354",
+   "link": "https://www.instagram.com/p/DhqBX8UnJfL/"
   }
  ],
  "skipped": [
@@ -39,16 +46,6 @@
    ]
   }
  ],
- "ready": [
-  {
-   "id": "quote-weaponized-2026-review",
-   "day": "2027-01-01",
-   "at": "2027-01-01T09:29:54-05:00",
-   "picture": "assets/ig/quote-weaponized-2026-review.jpg",
-   "caption": "Jeremy Corbell says eight UAP videos from his May 8 film Sleeping Dog were released by the Pentagon two weeks later, with their data blacked out.\n\nHad officials seen it? “They were calling to tell me they'd be watching the movie.”\n\nThe Pentagon hasn't said why it released them.\n\nHeard on Weaponized, in an episode posted Dec 31, 2026. It is the speaker's own account and hasn't been independently verified.\n\nThe full summary, with sources: link in bio.\n\n#UAP #UFO #UAPdisclosure #UFOnews #disclosure",
-   "ai": true,
-   "alt": "AI illustration with the headline “They were calling to tell me they'd be watching the movie” (Jeremy Corbell on Weaponized)."
-  }
- ],
+ "ready": [],
  "errors": []
 }
