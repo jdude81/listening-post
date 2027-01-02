@@ -34,6 +34,13 @@
    "at": "2027-01-01T09:29:59-05:00",
    "media": "17989674959898354",
    "link": "https://www.instagram.com/p/DhqBX8UnJfL/"
+  },
+  {
+   "id": "quote-ramsay-material-2",
+   "day": "2027-01-02",
+   "at": "2027-01-02T09:18:20-05:00",
+   "media": "18150213223719273",
+   "link": "https://www.instagram.com/p/Dhsk1Xnj3A8/"
   }
  ],
  "skipped": [
@@ -46,16 +53,6 @@
    ]
   }
  ],
- "ready": [
-  {
-   "id": "quote-ramsay-material-2",
-   "day": "2027-01-02",
-   "at": "2027-01-02T09:18:14-05:00",
-   "picture": "assets/ig/quote-ramsay-material-2.jpg",
-   "caption": "Chris Ramsay says Rep. Eric Burlison's 13 records-preservation requests grew out of a 4-hour audio recording that hasn't been released.\n\nOn seeing an egg float in a lab: “Will that convince me that this is real? Hell no”\n\nHe calls relying on Jake Barber alone cause for pause.\n\nHeard on Third Eye Drops, in an episode posted Jan 2, 2027. It is the speaker's own account and hasn't been independently verified.\n\nThe full summary, with sources: link in bio.\n\n#UAP #UFO #UAPdisclosure #UFOnews #disclosure",
-   "ai": true,
-   "alt": "AI illustration with the headline “Will that convince me that this is real? Hell no” (Chris Ramsay on Third Eye Drops)."
-  }
- ],
+ "ready": [],
  "errors": []
 }
