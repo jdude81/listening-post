@@ -6,7 +6,8 @@ name: Social posts
 # Then social/x_post.py (X, picture and no link) and social/bsky_post.py (Bluesky, with a link
 # card) check the draft automatically and post it only where social/config.json says "live".
 # social/instagram.py turns quote and check-in drafts into a tall picture post with an AI illustration
-# (assets/ig/<id>.jpg) and posts it once uapdate.com serves the picture.
+# (assets/ig/<id>.jpg), or a short Reel of it (assets/ig/<id>.mp4, social/reels.py) when its "format" is "reel",
+# and posts it once uapdate.com serves the file. A posted Reel's video is then deleted from the repository.
 # Results are kept in social/x_state.json, social/bsky_state.json and social/ig_state.json.
 on:
   schedule:
@@ -33,6 +34,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet pillow
+      - name: Install ffmpeg (only used when social/config.json makes Instagram Reels)
+        run: grep -q '"format": *"reel"' social/config.json && ! command -v ffmpeg && sudo apt-get update -q && sudo apt-get install -y -q ffmpeg || true
       - name: Draft today's post
         run: TODAY=$(TZ=America/New_York date +%F) python social/generate.py
       - name: Check and post to X
@@ -72,6 +75,7 @@ jobs:
         run: |
           python social/instagram.py post || status=$?
           for f in social/ig_state.json social/ig_token.enc; do [ -e "$f" ] && git add "$f"; done
+          git add -A assets/ig
           if ! git diff --cached --quiet; then
             git commit -m "Instagram: $(TZ=America/New_York date +%F)"
             for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

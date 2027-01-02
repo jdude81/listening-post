@@ -4,6 +4,7 @@
     python3 social/instagram.py make             # make the picture and caption for the newest draft
     python3 social/instagram.py post             # post it (only in "live" mode), once its picture is online
     python3 social/instagram.py samples ID ...   # make pictures for these draft ids into assets/ig/samples/
+    python3 social/instagram.py samples --reel ID ...   # the same, plus a Reel (MP4 and cover) for each
     python3 social/instagram.py --preview        # print the caption that would be used, touch nothing
     python3 social/instagram.py whoami           # check the IG_TOKEN secret: which account it would post as
 
@@ -23,6 +24,9 @@ social/config.json, block "instagram":
   "mode": "off" | "dry_run" (make the picture and caption, post nothing) | "live".
   "max_per_day": the most posts per day.
   "hashtags": the caption's last line.
+  "format": "picture" (default: the 1080x1350 picture) | "reel" (a 1080x1920 video of the same post, made by
+      social/reels.py, with its last frame as the cover). If the Reel can't be made, the picture is posted instead.
+      A posted Reel's video is deleted from the repository (only the cover stays), to keep the site small.
 
 Posting needs the repository secret IG_TOKEN, the token from the Meta app dashboard. Any of Meta's three
 setups works, and the code tells them apart by trying the token:
@@ -115,13 +119,13 @@ SCENE_STYLE = ("Editorial illustration for a news website, tall portrait 4:5. St
 MODELS = [m for m in os.environ.get("GEMINI_IMAGE_MODELS", "gemini-3.1-flash-lite-image,gemini-nano-banana-2.1,gemini-nano-banana-3,gemini-3.1-flash-image").split(",") if m]
 
 
-def gemini(text, key):
+def gemini(text, key, ratio="4:5"):
     """Raw image bytes from the first Gemini image model this key can use (the news pictures' models and order)."""
     last = None
     for model in MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for gc in ({"responseModalities": ["IMAGE"], "responseFormat": {"image": {"aspectRatio": "4:5"}}},
-                   {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "4:5"}}):
+        for gc in ({"responseModalities": ["IMAGE"], "responseFormat": {"image": {"aspectRatio": ratio}}},
+                   {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": ratio}}):
             req = urllib.request.Request(url, data=json.dumps({"contents": [{"parts": [{"text": text}]}], "generationConfig": gc}).encode(),
                                          headers={"x-goog-api-key": key, "Content-Type": "application/json"})
             try:
@@ -142,13 +146,15 @@ def gemini(text, key):
     raise RuntimeError(last or "no image model")
 
 
-def background(scene):
-    """The illustration, cropped to 1080x1350; a starfield when there is no key or the call fails."""
+def background(scene, ratio="4:5", W=W, H=H):
+    """The illustration, cropped to WxH (1080x1350, or 1080x1920 for a Reel); a starfield when there is no key or the call fails."""
     from PIL import Image, ImageDraw, ImageFilter
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if key:
         try:
-            im = Image.open(io.BytesIO(gemini(f"{SCENE_STYLE}\nScene, loosely inspired by this story: {scene}", key))).convert("RGB")
+            style = SCENE_STYLE if ratio == "4:5" else SCENE_STYLE.replace("tall portrait 4:5", f"tall vertical {ratio}").replace(
+                "Keep the lower third dark and simple, since a headline goes there.", "Put the subject in the upper half; keep the lower half dark and simple, since words go there.")
+            im = Image.open(io.BytesIO(gemini(f"{style}\nScene, loosely inspired by this story: {scene}", key, ratio))).convert("RGB")
             w, h = im.size
             if w / h > W / H:
                 nw = round(h * W / H); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
@@ -307,12 +313,12 @@ def publish(image_url, text, alt, token, user_id, graph=IG_GRAPH):
     return _api("POST", f"{user_id}/media_publish", {"creation_id": c}, token, graph)["id"]
 
 
-def wait_online(url, minutes=8):
+def wait_online(url, minutes=8, kind="image/jpeg"):
     """GitHub Pages takes a minute or two to publish a new picture; Instagram needs it public."""
     for _ in range(minutes * 4):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20) as r:
-                if r.status == 200 and r.headers.get("Content-Type", "").startswith("image/jpeg"):
+                if r.status == 200 and r.headers.get("Content-Type", "").startswith(kind):
                     return True
         except (urllib.error.URLError, TimeoutError):
             pass
@@ -360,8 +366,38 @@ def make(cfg, state, preview=False):
     ai = draw(pic, sp)
     entry = {"id": d["id"], "day": today, "at": stamp, "picture": os.path.relpath(pic, ROOT), "caption": text, "ai": ai,
              "alt": f"{'AI illustration' if ai else 'Picture'} with the headline {sp[1]} ({sp[0]})."}
+    if cfg.get("format") == "reel":
+        try:
+            entry.update(reel(d["id"], sp, OUT))
+        except Exception as err:  # noqa: BLE001  the picture post still goes out
+            print(f"No Reel ({err}); posting the picture instead.", file=sys.stderr)
     record(state, STATE_PATH, "ready", entry, cap=20)
     print(f"Picture made: {entry['picture']}")
+
+
+def reel(did, sp, folder):
+    """Make the Reel for a draft: {"video", "cover", "ai"} paths relative to the repo."""
+    import reels
+    bg, ai = background(sp[2], "9:16", reels.W, reels.H)
+    vid = os.path.join(folder, f"{did}.mp4")
+    cover, _ = reels.render(vid, sp, bg, did)
+    return {"video": os.path.relpath(vid, ROOT), "cover": os.path.relpath(cover, ROOT), "ai": ai}
+
+
+def publish_reel(video_url, cover_url, text, token, user_id, graph=IG_GRAPH):
+    """Reels take a public MP4 URL; Instagram fetches and processes it, which can take a few minutes."""
+    c = _api("POST", f"{user_id}/media", {"media_type": "REELS", "video_url": video_url, "cover_url": cover_url, "caption": text,
+                                          "share_to_feed": "true", "is_ai_generated": "true"}, token, graph)["id"]
+    for _ in range(40):
+        st = _api("GET", c, {"fields": "status_code"}, token, graph).get("status_code")
+        if st == "FINISHED":
+            break
+        if st in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram couldn't use the video ({st})")
+        time.sleep(15)
+    else:
+        raise RuntimeError("Instagram was still processing the video after 10 minutes")
+    return _api("POST", f"{user_id}/media_publish", {"creation_id": c}, token, graph)["id"]
 
 
 def post(cfg, state):
@@ -380,22 +416,29 @@ def post(cfg, state):
     secret, key = os.environ.get("IG_TOKEN", "").strip(), os.environ.get("IG_TOKEN_KEY", "").strip()
     if not secret:
         sys.exit("Missing repository secret: IG_TOKEN")
-    url = f"{SITE}/{p['picture']}"
-    if not wait_online(url):
-        sys.exit(f"The picture isn't online yet ({url}); it will be tried on the next run.")
+    is_reel = bool(p.get("video")) and os.path.exists(os.path.join(ROOT, p["video"]))
+    url = f"{SITE}/{p['video'] if is_reel else p['picture']}"
+    if not wait_online(url, kind="video/mp4" if is_reel else "image/jpeg") or (is_reel and not wait_online(f"{SITE}/{p['cover']}")):
+        sys.exit(f"The {'video' if is_reel else 'picture'} isn't online yet ({url}); it will be tried on the next run.")
     try:
         graph, token, uid = account(secret, key, os.environ.get("IG_USER_ID", "").strip())
-        mid = publish(url, p["caption"], p["alt"], token, uid, graph)
+        if is_reel:
+            mid = publish_reel(url, f"{SITE}/{p['cover']}", p["caption"], token, uid, graph)
+        else:
+            mid = publish(url, p["caption"], p["alt"], token, uid, graph)
         link = _api("GET", mid, {"fields": "permalink"}, token, graph).get("permalink", "")
     except RuntimeError as err:
         record(state, STATE_PATH, "errors", {"id": p["id"], "at": stamp, "error": str(err)[:300]}, cap=50)
         sys.exit(f"Instagram post failed: {err}")
     state["ready"] = [r for r in ready if r["id"] != p["id"]]
-    record(state, STATE_PATH, "posted", {"id": p["id"], "day": today, "at": stamp, "media": mid, "link": link})
+    if is_reel:  # Instagram has its own copy now; the video would only make the site bigger
+        os.remove(os.path.join(ROOT, p["video"]))
+    record(state, STATE_PATH, "posted", {"id": p["id"], "day": today, "at": stamp, "media": mid, "link": link,
+                                         **({"format": "reel"} if is_reel else {})})
     print(f"Posted: {link or mid}")
 
 
-def samples(ids, cfg):
+def samples(ids, cfg, reels_too=False):
     queue = {p["id"]: p for p in load(os.path.join(HERE, "queue.json"), {"posts": []})["posts"]}
     eps = episodes()
     folder = os.path.join(OUT, "samples")
@@ -409,6 +452,12 @@ def samples(ids, cfg):
         if not built:
             print(f"{i}: {'; '.join(why)}"); continue
         draw(built[2], built[0])
+        if reels_too:
+            try:
+                r = reel(i, built[0], folder)
+                print(f"{i}: {r['video']}")
+            except Exception as err:  # noqa: BLE001
+                print(f"{i}: no Reel ({err})")
         with open(built[2][:-4] + ".txt", "w", encoding="utf-8") as f:
             f.write(built[1] + "\n")
         print(f"{i}: {os.path.relpath(built[2], ROOT)}" + (f" (check: {'; '.join(why)})" if why else ""))
@@ -437,7 +486,7 @@ def main():
     for k in ("posted", "skipped", "ready", "errors"):
         state.setdefault(k, [])
     if args and args[0] == "samples":
-        return samples(args[1:], cfg)
+        return samples([a for a in args[1:] if a != "--reel"], cfg, "--reel" in args)
     if "--preview" in args:
         return make(cfg, state, preview=True)
     if cfg.get("mode", "off") == "off":
