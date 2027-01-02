@@ -1,5 +1,17 @@
 [
  {
+  "id": "barber-skywatcher-halt-dod-program",
+  "d": "2027-01-02",
+  "h": "Coulthart says Jake Barber's 14-page statement blames a military flight ban for halting Skywatcher",
+  "x": "Journalist Ross Coulthart said on January 2 that Jake Barber, Rep. Eric Burlison's UAP adviser, gave him a 14-page statement saying a military-imposed temporary flight restriction stopped Skywatcher's work at its range and that some team members, Barber included, later worked with the Department of Defense. Barber also describes a separate Pentagon effort to attract, track and recover UAP; his account, relayed by Coulthart and reported by New Space Economy, is unverified.",
+  "tk": ["Per Coulthart, Barber says the effort ran from an office with assistant-secretary-of-defense-level authority, was meant to speed prototype testing, and was distinct from the long-alleged legacy recovery program", "Coulthart put a nine-figure budget on what Barber called a special access program, and said Barber alleges people inside national security circles tried to interfere with it", "Coulthart says a Reality Check interview with Barber is coming", "Only Coulthart's summary is public: the statement has not been released, no flight-restriction notice was identified, and the Pentagon has not commented"],
+  "cn": [{"th": "barber-retrieval", "ev": "secondhand", "x": "Coulthart reported in August, from unnamed sources, that Skywatcher appeared to have dissolved and that a Pentagon liaison was behind a November 2025 flight restriction near El Paso; this is the first time Barber himself is said to explain the halt and to claim he went on to work with the Pentagon. It comes days after the Pentagon said its UAP office has not met Barber in his role as Burlison's adviser, and, like his retrieval claims, it has not been backed by public evidence or sworn testimony."}],
+  "k": "claims",
+  "th": ["barber-retrieval"],
+  "t": ["retrievals"],
+  "src": [{"n": "New Space Economy", "u": "https://newspaceeconomy.ca/2027/01/02/jake-barber-skywatcher-uap-operations-coulthart/"}]
+ },
+ {
   "id": "witness-intimidation-letter-fbi-igs",
   "d": "2026-12-31",
   "h": "Burlison's office says five lawmakers asked the FBI and three inspectors general to probe intimidation of UAP witnesses",
